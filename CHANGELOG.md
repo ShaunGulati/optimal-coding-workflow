@@ -2,6 +2,12 @@
 
 What changed in the workflow and why. Tool version bumps live in `state/` and in `tool-update` issues; this file is for the decisions.
 
+## 2026-12-21: check usage before routing
+
+- **`agent-usage`** (`scripts/usage.py`) reads T3 Code's provider caches and says which subscriptions have room. `setup/routing.md` now runs it before each task and delegation, and moves work off a provider that is low.
+- **Grok Build:** `grok-4.7` delegations pass `contextWindow: "256k"`, because the 500k default drains the shared weekly pool faster. Web research falls back to Antigravity when the pool is low.
+- **Cursor is gone:** `cursor-agent` is no longer tracked, and the Grok CLI is listed as Grok Build CLI. Ids such as the T3 provider `cursor` and paths such as `~/.cursor` are unchanged.
+
 ## 2026-12-21: Grok Build rename, root AGENTS.md, leaner stack
 
 - **Root [AGENTS.md](AGENTS.md)** and [CLAUDE.md](CLAUDE.md) (`@AGENTS.md`) replace `setup/core.md`, which no installer read. AGENTS.md is a note telling agents to keep the copies in `setup/` in step; `setup/` is the source and `config/` only a snapshot.
