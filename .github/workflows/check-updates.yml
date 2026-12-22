@@ -1,0 +1,42 @@
+name: check-updates
+
+# Once a day, ask each tool's release feed for its latest version. A tool that moved gets one
+# open issue (later versions are added to it as comments), assigned to the repo owner so GitHub
+# notifies you. state/upstream.json records what has been seen.
+on:
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: check-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check release feeds
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # A broken feed fails the run (so you get an email) but the rest are still recorded.
+        run: python3 scripts/workflow.py check --write --github
+        continue-on-error: true
+
+      - name: Record versions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/upstream.json README.md
+          git diff --cached --quiet || { git commit -m "Record upstream versions $(date -u +%F)"; git push; }
+
+      - name: Fail if a feed broke
+        if: steps.check.outcome == 'failure'
+        run: exit 1

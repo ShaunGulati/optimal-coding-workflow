@@ -1,0 +1,23 @@
+{
+  "exclude": ["*.bak*", "*.old*", "__pycache__", "*.pyc", ".DS_Store"],
+  "files": [
+    {"src": "~/.claude/CLAUDE.md", "dest": "config/claude/CLAUDE.md"},
+    {"src": "~/.claude/settings.json", "dest": "config/claude/settings.json"},
+    {"src": "~/.claude/rules", "dest": "config/claude/rules"},
+    {"src": "~/.claude/hooks", "dest": "config/claude/hooks"},
+    {"src": "~/.codex/AGENTS.md", "dest": "config/codex/AGENTS.md"},
+    {"src": "~/.codex/hooks.json", "dest": "config/codex/hooks.json"},
+    {"src": "~/.codex/config.toml", "dest": "config/codex/config.toml"},
+    {"src": "~/.gemini/GEMINI.md", "dest": "config/gemini/GEMINI.md"},
+    {"src": "~/.gemini/config/mcp_config.json", "dest": "config/gemini/mcp_config.json"},
+    {"src": "~/.grok/rules", "dest": "config/grok/rules"},
+    {"src": "~/.grok/config.toml", "dest": "config/grok/config.toml"},
+    {"src": "~/.cursor/rules", "dest": "config/cursor/rules"},
+    {"src": "~/.cursor/mcp.json", "dest": "config/cursor/mcp.json"},
+    {"src": "~/.srt-settings.json", "dest": "config/srt-settings.json"},
+    {"src": "~/.t3/service.env", "dest": "config/t3/service.env"}
+  ],
+  "commands": [
+    {"cmd": ["agy", "models"], "dest": "state/agy-models.txt"}
+  ]
+}

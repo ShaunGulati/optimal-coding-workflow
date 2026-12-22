@@ -1,0 +1,26 @@
+{
+  "recorded": "2026-12-21",
+  "supporting": {
+    "brew": "7.0.12",
+    "cargo": "1.98.0",
+    "gh": null,
+    "git": "2.47.1",
+    "macOS": "27.2.1",
+    "node": "22.18.0",
+    "npm": "10.9.3",
+    "python3": "3.13.11",
+    "uv": "0.10.7"
+  },
+  "tools": {
+    "antigravity-cli": "1.6.1",
+    "claude-code": "2.1.354",
+    "codex": "0.179.0",
+    "grok-bot": "1.14.0",
+    "grok-build": "3.32.24",
+    "grok-cli": "1.0.52",
+    "mattpocock-skills": "1.3.1",
+    "pstack": "0.15.51",
+    "srt": "0.0.84",
+    "t3code": "0.1.18-nightly.20261222.6600"
+  }
+}

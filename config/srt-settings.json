@@ -1,0 +1,42 @@
+{
+  "network": {
+    "allowedDomains": [
+      "api.anthropic.com",
+      "registry.npmjs.org",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "github.com",
+      "api.github.com",
+      "mcp.context7.com"
+    ],
+    "deniedDomains": []
+  },
+  "filesystem": {
+    "denyRead": [
+      "~/.ssh",
+      "~/.aws",
+      "~/.gnupg",
+      "~/.config/gh",
+      "~/.netrc"
+    ],
+    "allowWrite": [
+      ".",
+      "/tmp/agent-logs",
+      "/private/tmp/agent-logs",
+      "~/.claude",
+      "~/.claude.json"
+    ],
+    "denyWrite": [
+      "~/.claude/settings.json",
+      "~/.claude/settings.local.json",
+      "~/.claude/hooks",
+      "~/.claude/CLAUDE.md",
+      "~/.claude/rules",
+      "~/.claude/skills",
+      "~/.claude/agents",
+      "~/.claude/commands",
+      "~/.claude/plugins",
+      "~/.claude/keybindings.json"
+    ]
+  }
+}

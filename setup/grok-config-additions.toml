@@ -1,0 +1,9 @@
+
+[compat.claude]
+rules = false
+agents = false
+hooks = false
+
+[compat.cursor]
+rules = false
+agents = false

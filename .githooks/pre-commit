@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit that would publish a key, token, your email or your home path.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/workflow.py" scan

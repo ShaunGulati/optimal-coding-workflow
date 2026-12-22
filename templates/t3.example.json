@@ -1,0 +1,24 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "defaultThreadEnvMode": "worktree",
+  "worktreeSubmodules": "top-level",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "uv sync",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Python tests",
+      "command": "uv run pytest",
+      "icon": "test"
+    },
+    {
+      "name": "Umbra tests",
+      "command": "cargo test --manifest-path umbra/Cargo.toml",
+      "icon": "test"
+    }
+  ]
+}

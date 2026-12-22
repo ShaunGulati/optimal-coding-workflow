@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/precompact-preserve.mjs",
+            "timeout": 10,
+            "statusMessage": "Saving task state for compaction"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/after-compact-context.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

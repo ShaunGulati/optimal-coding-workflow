@@ -1,0 +1,133 @@
+{
+  "tools": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code CLI",
+      "role": "Lead agent (Claude Pro): specs, architecture, core slices",
+      "installed": {"cmd": ["claude", "--version"]},
+      "upstream": {"type": "npm", "package": "@anthropic-ai/claude-code"},
+      "changelog": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "watch": "Hook events and output fields (PreToolUse updatedInput/permissionDecision, UserPromptSubmit, PreCompact), sandbox settings, promptCacheTtl, model IDs, plugin and skill loading, CLAUDE.md/rules loading.",
+      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md"]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "role": "ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap)",
+      "installed": {"cmd": ["codex", "--version"]},
+      "upstream": {"type": "github_release", "repo": "openai/codex", "tag_prefix": "rust-v"},
+      "changelog": "https://github.com/openai/codex/releases/tag/rust-v{version}",
+      "watch": "hooks.json events and trust, AGENTS.md loading, model names (gpt-6.x), spawn_agent, MCP config keys.",
+      "affects": ["config/codex/", "setup/codex-AGENTS.md"]
+    },
+    {
+      "id": "t3code",
+      "name": "T3 Code (Nightly)",
+      "role": "Cockpit: threads, worktrees, delegate_task routing across providers",
+      "installed": {"plist": "/Applications/T3 Code (Nightly).app"},
+      "upstream": {"type": "github_release", "repo": "pingdotgg/t3code", "prerelease": true, "tag_prefix": "v"},
+      "changelog": "https://github.com/pingdotgg/t3code/releases/tag/v{version}",
+      "watch": "delegate_task / orchestrator built-in instructions, provider model lists, t3.json schema, any agent personas or canDelegateTo support.",
+      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/"]
+    },
+    {
+      "id": "antigravity-cli",
+      "name": "Antigravity CLI (agy)",
+      "role": "Google AI Pro: large-repo exploration, long context, heavy slices",
+      "installed": {"cmd": ["agy", "--version"]},
+      "upstream": {"type": "json_url", "url": "https://antigravity.google/api/releases.json", "field": "latest.cli.version"},
+      "changelog": "https://antigravity.google/docs/changelog/",
+      "watch": "Model slugs and effort levels, GEMINI.md loading, plugin/skill support, MCP config location, AI Credit Overages defaults.",
+      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md"]
+    },
+    {
+      "id": "antigravity-models",
+      "name": "Antigravity models",
+      "role": "Which Gemini models the subscription gets (waiting on Gemini 4 Neon)",
+      "upstream": {"type": "json_url", "url": "https://antigravity.google/api/releases.json", "field": "latest.models.version"},
+      "changelog": "https://antigravity.google/docs/changelog/?tab=hub",
+      "watch": "Is gemini-4-neon (or Carbon) now on the subscription? Run `agy models` and compare with state/agy-models.txt; update the routing and pstack model lines.",
+      "affects": ["state/agy-models.txt", "setup/routing.md", "setup/gemini-pstack-models.md"]
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build (Cursor app)",
+      "role": "X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5)",
+      "installed": {"plist": "/Applications/Cursor.app"},
+      "upstream": {"type": "json_url", "url": "https://cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable", "field": "version"},
+      "changelog": "https://cursor.com/changelog",
+      "watch": "First-party model names (grok-4.7, composer-2.5), which models bill extra, rules/skills/MCP loading.",
+      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md"]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "role": "Terminal Grok; reads Claude/Cursor rules via compat settings",
+      "installed": {"cmd": ["grok", "--version"]},
+      "upstream": {"type": "npm", "package": "@xai-official/grok"},
+      "changelog": "https://www.npmjs.com/package/@xai-official/grok?activeTab=versions",
+      "watch": "[compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
+      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml"]
+    },
+    {
+      "id": "grok-bot",
+      "name": "Grok Bot",
+      "role": "Lid-closed ops only",
+      "installed": {"plist": "/Applications/Grok Bot.app"},
+      "upstream": {"type": "brew_cask", "cask": "grok-bot"},
+      "changelog": "https://formulae.brew.sh/cask/grok-bot",
+      "watch": "Anything that changes what it can run while the lid is closed.",
+      "affects": []
+    },
+    {
+      "id": "srt",
+      "name": "Sandbox Runtime (srt)",
+      "role": "Seatbelt sandbox for agent shells",
+      "installed": {"cmd": ["srt", "--version"]},
+      "upstream": {"type": "npm", "package": "@anthropic-ai/sandbox-runtime"},
+      "changelog": "https://github.com/anthropics/sandbox-runtime/releases",
+      "watch": "allowWrite/denyWrite precedence, network allowlist format, credential hiding.",
+      "affects": ["config/srt-settings.json"]
+    },
+    {
+      "id": "pstack",
+      "name": "pstack plugin",
+      "role": "Skills: poteto-mode, arenas, swarms, per-role models",
+      "installed": {"claude_plugin": "pstack@cursor-plugins"},
+      "upstream": {"type": "github_file", "repo": "cursor/plugins", "path": "pstack/plugin.json", "field": "version"},
+      "changelog": "https://github.com/cursor/plugins/commits/main/pstack",
+      "watch": "Role names in the pstack model config, /setup-pstack behaviour (it overwrites ~/.cursor/rules/pstack-models.mdc), new harnesses.",
+      "affects": ["config/claude/rules/pstack-models.md", "config/cursor/rules/pstack-models.mdc", "setup/gemini-pstack-models.md", "setup/codex-AGENTS.md"]
+    },
+    {
+      "id": "mattpocock-skills",
+      "name": "Matt Pocock skills",
+      "role": "Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs",
+      "installed": {"claude_plugin": "mattpocock-skills@claude-plugins-official"},
+      "upstream": {"type": "github_file", "repo": "mattpocock/skills", "path": ".claude-plugin/plugin.json", "field": "version"},
+      "changelog": "https://github.com/mattpocock/skills/blob/main/CHANGELOG.md",
+      "watch": "Renamed or removed skills that CLAUDE.md names (/grill-with-docs, /to-spec, /to-tickets).",
+      "affects": ["config/claude/CLAUDE.md"]
+    },
+    {
+      "id": "context7",
+      "name": "Context7 MCP",
+      "role": "Current library docs for every agent",
+      "upstream": {"type": "npm", "package": "@upstash/context7-mcp"},
+      "changelog": "https://github.com/upstash/context7/releases",
+      "watch": "Tool names (resolve-library-id, query-docs), auth header, remote URL.",
+      "affects": ["config/claude/rules/context7.md", "config/codex/config.toml", "config/cursor/mcp.json", "config/gemini/mcp_config.json"]
+    }
+  ],
+  "supporting": [
+    {"id": "macOS", "installed": {"cmd": ["sw_vers", "-productVersion"]}},
+    {"id": "node", "installed": {"cmd": ["node", "--version"]}},
+    {"id": "npm", "installed": {"cmd": ["npm", "--version"]}},
+    {"id": "python3", "installed": {"cmd": ["python3", "--version"]}},
+    {"id": "uv", "installed": {"cmd": ["uv", "--version"]}},
+    {"id": "git", "installed": {"cmd": ["git", "--version"]}},
+    {"id": "gh", "installed": {"cmd": ["gh", "--version"]}},
+    {"id": "cargo", "installed": {"cmd": ["cargo", "--version"]}},
+    {"id": "brew", "installed": {"cmd": ["brew", "--version"]}}
+  ]
+}
