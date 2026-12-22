@@ -56,12 +56,12 @@
     },
     {
       "id": "grok-build",
-      "name": "Grok Build (Cursor app)",
+      "name": "Grok Build",
       "role": "X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5)",
-      "installed": {"plist": "/Applications/Cursor.app"},
+      "installed": {"plist": ["/Applications/Grok Build.app", "/Applications/Cursor.app"]},
       "upstream": {"type": "json_url", "url": "https://cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable", "field": "version"},
-      "update": "# Cursor: menu Cursor > Check for Updates",
-      "changelog": "https://cursor.com/changelog",
+      "update": "# Grok Build: menu Grok Build > Check for Updates (still Cursor.app on older installs)",
+      "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "First-party model names (grok-4.7, composer-2.5), which models bill extra, rules/skills/MCP loading.",
       "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md"]
     },
@@ -174,9 +174,9 @@
       "id": "models-cursor",
       "name": "Grok Build included models",
       "role": "New-model alert",
-      "upstream": {"type": "regex_page", "url": "https://cursor.com/docs/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+| (?:[A-Z][A-Za-z]*|\\d+[kKmM]\\b))*", "exclude": ["*Fast"]},
-      "update": "# nothing to install: check the model picker in Cursor",
-      "changelog": "https://cursor.com/docs/models-and-pricing",
+      "upstream": {"type": "regex_page", "url": "https://docs.grok.com/build/agents-window/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+| (?:[A-Z][A-Za-z]*|\\d+[kKmM]\\b))*", "exclude": ["*Fast"]},
+      "update": "# nothing to install: check the model picker in Grok Build",
+      "changelog": "https://docs.grok.com/build/agents-window/models-and-pricing",
       "watch": "Which models draw from the included pool, and which bill extra.",
       "affects": ["setup/routing.md", "setup/cursor-workflow.mdc"]
     },
@@ -492,12 +492,12 @@
     },
     {
       "id": "cursor-agent",
-      "name": "Cursor Agent CLI",
-      "role": "Terminal Cursor agent",
+      "name": "Legacy agent CLI (now Grok Build)",
+      "role": "Superseded by unified grok 2.x; migrate off cursor-agent",
       "installed": {"cmd": ["cursor-agent", "--version"]},
       "upstream": {"type": "brew_cask", "cask": "cursor-cli"},
-      "update": "cursor-agent update",
-      "changelog": "https://cursor.com/changelog",
+      "update": "curl -fsSL https://x.ai/cli/unified/install.sh | bash",
+      "changelog": "https://docs.grok.com/build/whats-new",
       "affects": ["config/cursor/"]
     },
     {
@@ -706,36 +706,6 @@
       "upstream": {"type": "brew_formula", "formula": "python@3.13"},
       "update": "conda update -n base python",
       "changelog": "https://docs.python.org/3.13/whatsnew/changelog.html",
-      "affects": []
-    },
-    {
-      "id": "dotnet",
-      "name": ".NET SDK",
-      "role": ".NET builds",
-      "installed": {"brew": "dotnet"},
-      "upstream": {"type": "brew_formula", "formula": "dotnet"},
-      "update": "brew upgrade dotnet",
-      "changelog": "https://github.com/dotnet/core/releases",
-      "affects": []
-    },
-    {
-      "id": "openjdk",
-      "name": "OpenJDK (Homebrew)",
-      "role": "Java, used by Maven",
-      "installed": {"brew": "openjdk"},
-      "upstream": {"type": "brew_formula", "formula": "openjdk"},
-      "update": "brew upgrade openjdk",
-      "changelog": "https://jdk.java.net/",
-      "affects": []
-    },
-    {
-      "id": "azure-functions-core-tools",
-      "name": "Azure Functions Core Tools",
-      "role": "Local Azure Functions",
-      "installed": {"brew": "azure-functions-core-tools@4"},
-      "upstream": {"type": "github_release", "repo": "Azure/azure-functions-core-tools"},
-      "update": "brew upgrade azure-functions-core-tools@4",
-      "changelog": "https://github.com/Azure/azure-functions-core-tools/releases",
       "affects": []
     }
   ]
