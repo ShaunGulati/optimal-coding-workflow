@@ -9,7 +9,7 @@ My multi-agent coding setup on a MacBook Pro (M3 Pro, 18 GB): which tools I use,
 | Claude Pro | Claude Code | Lead thread: specs, architecture, core slices, routine review |
 | ChatGPT Plus ($20, tight 5-hour cap) | Codex CLI | Cold-read spec checks, high-risk diffs, tests still failing after 2 fixes |
 | Google AI Pro | Antigravity CLI (`agy`) | Large-repo exploration, long context, heavy slices (Gemini 4 Neon, once the account issue is fixed) |
-| X subscription | Grok Build, Grok CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
+| X subscription | Grok Build, Grok Build CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
 
 T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/routing.md](setup/routing.md) and is installed into every agent's global instructions.
 
@@ -24,7 +24,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 | feed behind: check its source |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.35.11 |  |
-| Grok CLI | Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
+| Grok Build CLI | Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
 | Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
@@ -66,7 +66,6 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | cargo-deny | Dependency audit | 0.22.3 | 0.22.3 |  |
 | cargo-tarpaulin | Rust coverage | 0.32.8 | 0.39.0 | update available |
 | Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
-| Legacy agent CLI (now Grok Build) | Superseded by unified grok 2.x; migrate off cursor-agent | 2026.10.14-0f9edde | 2026.12.15-99da7c2 | update available |
 | Google Agents CLI | ADK agent projects | 1.3.1 | 1.18.1 | update available |
 | macOS | Operating system | 27.2.1 | 27.3 | update available |
 | Claude desktop | Desktop app | 19.39161.7 | 19.39161.7 |  |
@@ -102,9 +101,10 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
 | `state/agy-models.txt` | `agy models` at the last snapshot (shows when Neon arrives). |
-| `state/*-models.txt` | Also the model ids `grok models`, `cursor-agent models` and Codex's model cache listed. A command that fails or isn't logged in keeps the old file. |
+| `state/*-models.txt` | Also the model ids `grok models` and Codex's model cache listed. A command that fails or isn't logged in keeps the old file. |
 | `tools.json` | Every tracked tool: how to read its installed version, its release feed, its changelog, what to check when it changes, and which files it affects. |
 | `scripts/workflow.py` | `snapshot`, `check`, `status`, `updates`, `scan`. |
+| `scripts/usage.py` | Usage-aware routing helper, installed as `agent-usage`. |
 
 ## Day to day
 
@@ -120,6 +120,18 @@ git add -A && git commit -m "Route web research to grok-4.7"
 To see what's out of date: `python3 scripts/workflow.py status`. To get the commands that update it: `python3 scripts/workflow.py updates`. It only prints them; lines starting with `#` are manual steps.
 
 To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.sh`. For the Codex, Grok and Grok Build rules, edit their file in `setup/` and run `sh setup/install.sh`, then apply the routing again. The installer only appends to Claude's and Antigravity's files when the section is missing, so edit those two in place. Then snapshot.
+
+## Usage before routing
+
+`agent-usage` (`scripts/usage.py`, installed to `~/.local/bin` by `setup/install.sh`) shows how much of each subscription is left, from T3 Code's provider caches in `${T3_HOME:-~/.t3}/caches`. The routing rules run it before each delegation.
+
+```bash
+agent-usage                                  # remaining % per provider, each window's reset time, cache age
+agent-usage --need medium                    # adds ok/low; exit 1 if no provider is ok
+agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown
+```
+
+`small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale.
 
 ## Update alerts
 

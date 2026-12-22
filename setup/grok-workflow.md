@@ -21,7 +21,7 @@
 - Never force-push main, master or develop, and never merge a PR unless I ask.
 
 ## pstack
-- Don't run `/setup-pstack` here: outside Claude Code it overwrites the Cursor (Grok Build) model file. The "pstack model configuration" below is this tool's pstack-models rule.
+- Don't run `/setup-pstack` here: outside Claude Code it overwrites the Grok Build model file. The "pstack model configuration" below is this tool's pstack-models rule.
 
 ## Your role: Grok on The X Subscription
 - You are live research and burst capacity: current Web and X research on new libraries and patterns before a spec, fast scaffolding and boilerplate, and coding when the other tools' 5-hour limits are cooling down.
