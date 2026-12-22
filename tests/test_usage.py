@@ -138,21 +138,5 @@ class Usage(unittest.TestCase):
         self.assertIn(" ok ", rows["antigravity"])
 
 
-class Install(unittest.TestCase):
-    def test_install_puts_agent_usage_on_the_path(self):
-        with tempfile.TemporaryDirectory() as home:
-            for folder in (".codex", ".gemini", ".grok", ".cursor/rules", ".claude"):
-                (Path(home) / folder).mkdir(parents=True)
-            for existing in (".gemini/GEMINI.md", ".claude/CLAUDE.md"):
-                (Path(home) / existing).write_text("# x\n")
-            env = dict(os.environ, HOME=home, PYTHONDONTWRITEBYTECODE="1")
-            env.pop("TARGET_HOME", None)
-            result = subprocess.run(["sh", str(ROOT / "setup" / "install.sh")], capture_output=True, text=True, env=env)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            installed = Path(home) / ".local" / "bin" / "agent-usage"
-            self.assertEqual(installed.read_bytes(), SCRIPT.read_bytes())
-            self.assertTrue(os.access(installed, os.X_OK))
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -27,7 +27,7 @@ So the levers are, in order: start a fresh thread per slice, delegate only work 
 - Audit: `/doctor prompt-audit` for instruction files, `/doctor` for setup, `/skill-doctor` for skill cost, `/usage` and `/context all` for tokens. `/claude-api prompt-audit` is for apps that call the API.
 - Effort: start at `medium`. Anthropic says to work directly on simple tasks instead of delegating them.
 - The Opus 5.6 prompt lines in Anthropic's guide are for API apps. Claude Code doesn't need them, so they are not in `CLAUDE.md`.
-- Set by `setup/tune.py`: compact at 200K instead of about 400K; `medium` effort; no skills or plugins synced from claude.ai (they still work on claude.ai); the Google ADK skills listed by name only.
+- Set by `setup/tune.py` (run by `setup/install.py`): compact at 200K instead of about 400K; `medium` effort; no skills or plugins synced from claude.ai (they still work on claude.ai); the Google ADK skills listed by name only.
 
 ## Codex (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna)
 
@@ -67,5 +67,5 @@ Do this when a route moves to a new model (the model alerts say so) or when an a
 
 1. Open the vendor's guide above and look for a newer page.
 2. Run the vendor's audit command if it has one.
-3. Change one thing at a time in `setup/`, use it for a few real tasks, and compare quality and tokens before and after (T3's Usage page shows both cost and cache use).
+3. Change one thing at a time in `setup/instructions/`, use it for a few real tasks, and compare quality and tokens before and after (T3's Usage page shows both cost and cache use).
 4. Update this page and its audit date.

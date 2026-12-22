@@ -28,6 +28,8 @@ def main(argv):
     if argv not in (["apply"], ["check"]):
         print(__doc__.strip(), file=sys.stderr)
         return 2
+    if not os.path.isdir(path_of(".claude")):
+        return 0
     path = path_of(".claude", "settings.json")
     text = read(path)
     settings = json.loads(text or "{}")

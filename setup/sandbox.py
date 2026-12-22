@@ -133,7 +133,7 @@ def managed_span(path, text, begin, end):
     if not opens and not closes:
         return None
     if len(opens) != 1 or len(closes) != 1 or closes[0].start() < opens[0].end():
-        raise Conflict(f"{path} has a broken or repeated sandbox-policy marker; fix it, then run this again")
+        raise Conflict(f"{path} has a broken or repeated managed-block marker; fix it, then run this again")
     return opens[0].start(), closes[0].end()
 
 
@@ -142,7 +142,7 @@ def with_section(path, text):
     span = managed_span(path, text, BEGIN, END)
     if span:
         return text[: span[0]] + block + text[span[1] :]
-    match = re.search(r"^## (?:Sandbox|Commands and permissions)\n.*?(?=^#{1,2} |\Z)", text, re.M | re.S)
+    match = re.search(r"^## (?:Sandbox|Commands and permissions)\n.*?(?=^#{1,2} |^<!--|\Z)", text, re.M | re.S)
     if match:
         if match.group(0).strip() != SECTION.strip():
             heading = match.group(0).splitlines()[0]
@@ -150,7 +150,7 @@ def with_section(path, text):
         start, end = match.span()
     else:
         # Compact Instructions has to stay last, or this would join the compaction prompt.
-        marker = re.search(r"^# Compact Instructions$", text, re.M)
+        marker = re.search(r"^# Compact Instructions[ \t\r]*$", text, re.M)
         start = end = marker.start() if marker else len(text)
     before, after = text[:start], text[end:]
     if before and not before.endswith("\n\n"):
