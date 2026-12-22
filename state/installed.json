@@ -27,7 +27,7 @@
     "graphviz": "12.2.1",
     "grok-bot": "1.14.0",
     "grok-build": "3.35.11",
-    "grok-cli": "1.0.52",
+    "grok-cli": "2.0.25",
     "jq": "1.7.1",
     "kitty": "0.37.0",
     "lazygit": "0.44.1",

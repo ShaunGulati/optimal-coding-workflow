@@ -24,7 +24,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 | feed behind: check its source |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.35.11 |  |
-| Grok Build CLI | Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
+| Grok Build CLI | Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat | 2.0.25 | 1.0.116 | feed behind: check its source |
 | Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
@@ -96,7 +96,7 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 | Path | What it is |
 |---|---|
 | `config/` | Snapshot of the live files: `~/.claude`, `~/.codex`, `~/.gemini`, `~/.grok`, `~/.cursor`, `~/.srt-settings.json`, `~/.t3`. Secrets are redacted and the home path is written as `~`. |
-| `setup/` | `routing.md`, one instruction file per agent, and the installers. Root [AGENTS.md](AGENTS.md) tells agents how those shared sections stay in sync; `~/.claude/CLAUDE.md` is edited in place. |
+| `setup/` | `routing.md`, one instruction file per agent, `sandbox-policy.json`, and the installers. Root [AGENTS.md](AGENTS.md) tells agents how those shared sections stay in sync; `~/.claude/CLAUDE.md` is edited in place. |
 | `templates/` | Per-repo files to copy, such as `t3.json`. |
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
@@ -132,6 +132,26 @@ agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or st
 ```
 
 `small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale and never counts as `ok`.
+
+## Sandbox
+
+[setup/sandbox-policy.json](setup/sandbox-policy.json) is the one list of rules: paths to hide, paths commands may write, allowed domains, commands that run outside the sandbox, and commands that ask first. `python3 setup/sandbox.py apply` writes it into each tool's own config, and `check` lists any file that has drifted. There is no single sandbox for all of them: T3 Code runs Grok Build inside its own process and sets its own sandbox on every Codex turn, so each tool's built-in one is used.
+
+| Tool | Commands can write | Key files and personal folders | Network | Destructive commands |
+|---|---|---|---|---|
+| Claude Code | project, temp, package caches | hidden | allowed list; other hosts go to auto mode's review | ask you |
+| Antigravity CLI and T3 | project, temp, build caches | hidden by default | allowed list only | ask rule |
+| Codex CLI | project, temp | hidden | off; escalations go to auto review | rule sends them to auto review |
+| Codex in T3 (`auto`) | project, temp | **readable**: T3's per-turn sandbox replaces the profile | off; escalations go to auto review | rule sends them to auto review |
+| Grok Build CLI | project, temp, caches, `~/.grok` | hidden, except `~/.config/gh` and its own login | **open**: Grok cannot block it on macOS | ask you |
+| Grok Build in T3 (`auto`) | set by T3 (`cursorsandbox`) | not configurable | set by T3 | auto review |
+
+Know the limits:
+
+- Ask rules match command text. `/bin/rm -rf` or a script that deletes slips past them; the write and read limits are what actually hold.
+- `gh` and `git push/pull/fetch` run outside Claude's sandbox, with your full access, and `git` runs the repo's hooks there. The same commands can send data out, as can any allowed domain that accepts uploads.
+- For Codex to ask *you* rather than its reviewer, set that T3 thread's mode to auto-accept edits.
+- Don't create `~/.cursor/sandbox.json`: T3 then refuses Grok Build text generation.
 
 ## Update alerts
 

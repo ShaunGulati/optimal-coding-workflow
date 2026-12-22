@@ -1,0 +1,47 @@
+{
+  "secret_dirs": [
+    "~/.ssh", "~/.aws", "~/.gnupg", "~/.config/gh", "~/.azure", "~/.config/gcloud", "~/.kube",
+    "~/.t3/userdata/secrets"
+  ],
+  "secret_files": [
+    "~/.netrc", "~/.docker/config.json", "~/.codex/auth.json", "~/.grok/auth.json", "~/.gemini/oauth_creds.json"
+  ],
+  "private_paths": [
+    "~/.openclaw", "~/Documents", "~/Downloads", "~/Pictures", "~/Movies", "~/Music", "~/Library/Messages",
+    "~/Library/Mail", "~/Library/Safari", "~/Library/Cookies", "~/Library/Mobile Documents",
+    "~/Library/Application Support/Google", "~/Library/Application Support/Firefox"
+  ],
+  "write_paths": [
+    "~/.npm", "~/.cache", "~/Library/Caches", "~/.cargo/registry", "~/.cargo/git", "~/go/pkg"
+  ],
+  "allowed_domains": [
+    "github.com", "api.github.com", "codeload.github.com", "*.githubusercontent.com", "registry.npmjs.org",
+    "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org", "crates.io", "index.crates.io",
+    "static.crates.io", "proxy.golang.org", "sum.golang.org", "formulae.brew.sh", "api.anaconda.org",
+    "endoflife.date", "models.dev", "antigravity.google", "cursor.com", "docs.grok.com", "x.ai",
+    "code.claude.com"
+  ],
+  "outside_sandbox": [
+    "gh *", "git push *", "git pull *", "git fetch *", "git ls-remote *"
+  ],
+  "outside_sandbox_ask_first": [
+    "sh setup/install.sh", "sh setup/apply-routing.sh", "brew install *", "brew upgrade *", "npm install -g *",
+    "npm i -g *"
+  ],
+  "ask_first": [
+    "rm -r *", "rm -R *", "rm -rf *", "rm -fr *", "rm --recursive *", "find * -delete*", "sudo *", "diskutil *",
+    "dd *", "security *",
+
+    "git push --force*", "git push * --force*", "git push -f *", "git push * -f", "git push * -f *",
+    "git push --delete *", "git push * --delete*", "git push --mirror*", "git push * --mirror*",
+    "git reset --hard*", "git clean *", "git checkout -- *", "git checkout .", "git restore .", "git branch -D *",
+    "git stash drop*", "git stash clear", "git filter-branch *", "git filter-repo *",
+
+    "gh pr merge*", "gh repo delete*", "gh repo create*", "gh repo edit*", "gh release *", "gh gist *",
+    "gh secret *", "gh ssh-key *", "gh gpg-key *", "gh auth token*", "gh auth login*", "gh auth logout*",
+    "gh auth refresh*", "gh auth switch*", "gh api *-X*", "gh api *--method*",
+
+    "npm publish*", "pnpm publish*", "cargo publish*", "twine upload*", "docker system prune*",
+    "kubectl delete *", "terraform apply*", "terraform destroy*"
+  ]
+}

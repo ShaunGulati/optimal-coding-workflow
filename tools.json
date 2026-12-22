@@ -9,7 +9,7 @@
       "update": "claude update",
       "changelog": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "watch": "Hook events and output fields (PreToolUse updatedInput/permissionDecision, UserPromptSubmit, PreCompact), sandbox settings, promptCacheTtl, model IDs, plugin and skill loading, CLAUDE.md/rules loading.",
-      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md"]
+      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "codex",
@@ -20,7 +20,7 @@
       "update": "codex update",
       "changelog": "https://github.com/openai/codex/releases/tag/rust-v{version}",
       "watch": "hooks.json events and trust, AGENTS.md loading, model names (gpt-6.x), spawn_agent, MCP config keys.",
-      "affects": ["config/codex/", "setup/codex-AGENTS.md"]
+      "affects": ["config/codex/", "setup/codex-AGENTS.md", "setup/sandbox.py"]
     },
     {
       "id": "t3code",
@@ -31,7 +31,7 @@
       "update": "# T3 Code (Nightly): use the app's update button",
       "changelog": "https://github.com/pingdotgg/t3code/releases/tag/v{version}",
       "watch": "delegate_task / orchestrator built-in instructions, provider model lists, t3.json schema, any agent personas or canDelegateTo support.",
-      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/"]
+      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-cli",
@@ -42,7 +42,7 @@
       "update": "agy update",
       "changelog": "https://antigravity.google/docs/changelog/",
       "watch": "Model slugs and effort levels, GEMINI.md loading, plugin/skill support, MCP config location, AI Credit Overages defaults.",
-      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md"]
+      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-models",
@@ -63,7 +63,7 @@
       "update": "# Grok Build: menu Grok Build > Check for Updates (still Cursor.app on older installs)",
       "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "First-party model names (grok-4.7, composer-2.5), which models bill extra, rules/skills/MCP loading.",
-      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md"]
+      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "grok-cli",
@@ -74,7 +74,7 @@
       "update": "curl -fsSL https://x.ai/cli/unified/install.sh | bash   # once on 2.x: grok update",
       "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "2.x is the unified Grok Build CLI and replaces the old `agent` CLI (the installer may take over `agent`): [compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
-      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml"]
+      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml", "setup/sandbox.py"]
     },
     {
       "id": "grok-bot",
@@ -96,7 +96,7 @@
       "update": "npm i -g @anthropic-ai/sandbox-runtime@latest",
       "changelog": "https://github.com/anthropics/sandbox-runtime/releases",
       "watch": "allowWrite/denyWrite precedence, network allowlist format, credential hiding.",
-      "affects": ["config/srt-settings.json"]
+      "affects": ["config/srt-settings.json", "setup/sandbox.py"]
     },
     {
       "id": "pstack",

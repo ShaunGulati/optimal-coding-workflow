@@ -2,9 +2,11 @@
 
 What changed in the workflow and why. Tool version bumps live in `state/` and in `tool-update` issues; this file is for the decisions.
 
-## 2026-12-21: Claude runs its own commands
+## 2026-12-21: one sandbox policy for every agent
 
-- **Sandbox off for Claude Code.** `setup/unlock-claude.py` turns off the Bash sandbox and replaces the "Sandbox" section of `~/.claude/CLAUDE.md`, so Claude runs git, `gh` and scripts itself. The permission deny rules stay. Run it yourself; `--undo` reverts only what it changed, so rules added later stay. Auto mode's review is now the main check, so add deny rules as things bother you.
+- **Claude's sandbox stays on, with looser rules.** Git, `gh` and ordinary commands run without asking; recursive deletes, force pushes, merges, publishing and installs ask first. This replaces `setup/unlock-claude.py`, which turned the sandbox off for part of the day.
+- **`setup/sandbox-policy.json`** holds the rules once and `setup/sandbox.py` writes them for Claude Code, Codex, Grok Build CLI, Antigravity and `srt`. See [Sandbox](README.md#sandbox) for what each tool can and cannot enforce.
+- **Grok Build CLI** moved to the unified 2.0.25 installer. It needs one `grok login`.
 - **Gemini 4 Neon** is still missing from `agy models` on a paid Google AI Pro (5 TB) plan. It is a known server-side issue and a support ticket is open. Gemini Helium covers until then. Neon is not used through Grok Build, which bills it as extra; Grok Build runs only `grok-4.7` and `composer-2.5`.
 - **T3 Code and Grok 4.7:** T3 has no setting for per-model default options that we found. The picker remembers the last choice per model, so pick 256k with Fast off once.
 
