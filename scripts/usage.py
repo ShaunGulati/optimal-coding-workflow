@@ -3,7 +3,7 @@
 
   usage.py                              one row per provider
   usage.py --need medium                add ok/low; exit 1 if no provider is ok
-  usage.py --provider codex --need large   exit 0 ok, 1 low, 2 unknown
+  usage.py --provider codex --need large   exit 0 ok, 1 low, 2 unknown or stale
 
 Only displayName and usageLimits are read; the caches also hold account data.
 """
@@ -46,7 +46,12 @@ def read_provider(path, now):
         if not isinstance(window, dict):
             continue
         used = window.get("usedPercent")
-        if isinstance(used, bool) or not isinstance(used, (int, float)) or not math.isfinite(used):
+        if isinstance(used, bool) or not isinstance(used, (int, float)):
+            continue
+        try:
+            if not math.isfinite(used):
+                continue
+        except OverflowError:  # an integer too big for a float
             continue
         reset = parse_time(window.get("resetsAt"))
         if reset and reset <= now:
@@ -56,11 +61,13 @@ def read_provider(path, now):
     return str(data.get("displayName") or "-"), windows, parse_time(limits.get("checkedAt"))
 
 
-def age_text(checked, now):
+def age_of(checked, now):
+    """Return (text for the row, whether the figures are too old to trust)."""
     if not checked:
-        return "age ? stale"
+        return "age ? stale", True
     minutes = max(0, int((now - checked).total_seconds() // 60))
-    return f"age {minutes}m" + (" stale" if minutes > STALE_MINUTES else "")
+    stale = minutes > STALE_MINUTES
+    return f"age {minutes}m" + (" stale" if stale else ""), stale
 
 
 def report(provider, home, need, now):
@@ -70,14 +77,18 @@ def report(provider, home, need, now):
     if not windows:
         return f"{head} unknown", 2
     left = min(100 - used for _, used, _ in windows)
-    status = 1 if need and left < NEEDS[need] else 0
-    verdict = f" {('ok', 'low')[status]:<3}" if need else ""
+    age, stale = age_of(checked, now)
+    status = 0
+    if need:
+        # Old figures can still prove a provider is low, but not that it has room.
+        status = 1 if left < NEEDS[need] else 2 if stale else 0
+    verdict = f" {('ok', 'low', 'stale')[status]:<5}" if need else ""
     details = "; ".join(
         f"{label} {round(used)}% used, resets {reset.strftime('%a %d %b %H:%M') if reset else '?'}"
         for label, used, reset in windows
     )
     # Rounded down so that a low row never prints as meeting the threshold.
-    return f"{head} {math.floor(left):>3}% left{verdict}  {details}  [{age_text(checked, now)}]", status
+    return f"{head} {math.floor(left):>3}% left{verdict}  {details}  [{age}]", status
 
 
 def main(argv=None):

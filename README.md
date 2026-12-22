@@ -128,10 +128,10 @@ To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.s
 ```bash
 agent-usage                                  # remaining % per provider, each window's reset time, cache age
 agent-usage --need medium                    # adds ok/low; exit 1 if no provider is ok
-agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown
+agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or stale
 ```
 
-`small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale.
+`small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale and never counts as `ok`.
 
 ## Update alerts
 

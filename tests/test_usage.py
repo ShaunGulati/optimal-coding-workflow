@@ -77,6 +77,18 @@ class Usage(unittest.TestCase):
         self.assertIn("age 90m stale", rows["codex"])
         self.assertIn("age ? stale", rows["cursor"])
 
+    def test_a_stale_cache_is_never_ok(self):
+        self.put("codex", cache(window(1), checked=stamp(minutes=-90)))
+        code, rows = self.run_usage("--provider", "codex", "--need", "small")
+        self.assertEqual(code, 2)
+        self.assertIn(" stale  ", rows["codex"])
+        self.assertNotIn(" ok ", rows["codex"])
+        self.assertEqual(self.run_usage("--need", "small")[0], 1)
+        self.put("codex", cache(window(99), checked=stamp(minutes=-90)))
+        code, rows = self.run_usage("--provider", "codex", "--need", "small")
+        self.assertEqual(code, 1)
+        self.assertIn(" low ", rows["codex"])
+
     def test_bad_files_are_unknown_not_crashes(self):
         bad = [
             "not json",
@@ -85,6 +97,7 @@ class Usage(unittest.TestCase):
             '{"usageLimits": {"windows": []}}',
             '{"usageLimits": {"windows": "x"}}',
             '{"usageLimits": {"windows": [null, {"usedPercent": "5"}, {"usedPercent": NaN}]}}',
+            '{"usageLimits": {"windows": [{"usedPercent": 1' + "0" * 400 + "}]}}",
         ]
         for text in bad:
             with self.subTest(text=text):
