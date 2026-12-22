@@ -19,6 +19,9 @@
     {"src": "~/.t3/service.env", "dest": "config/t3/service.env"}
   ],
   "commands": [
-    {"cmd": ["agy", "models"], "dest": "state/agy-models.txt"}
+    {"cmd": ["agy", "models"], "dest": "state/agy-models.txt"},
+    {"cmd": ["grok", "models"], "ids": true, "dest": "state/grok-models.txt"},
+    {"cmd": ["cursor-agent", "models"], "ids": true, "dest": "state/cursor-agent-models.txt"},
+    {"json": "~/.codex/models_cache.json", "list": "models", "field": "slug", "dest": "state/codex-models.txt"}
   ]
 }
