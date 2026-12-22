@@ -8,6 +8,8 @@ Settings that restrict (deny, ask, denied paths) are added to what is there.
 Claude's settings that loosen (commands outside the sandbox, writable paths,
 domains) are replaced, so anything not in the policy is removed. Each file is
 backed up once as <name>.bak-sandbox. A tool that is not installed is skipped.
+Nothing is written if any file holds something this would overwrite or cannot
+put into force.
 """
 import json
 import os
@@ -30,6 +32,11 @@ SECTION = """## Commands and permissions
 - Say what you are about to delete before deleting anything outside the project.
 - A hook summarises test and build commands: one PASS line, or the failing tail plus a log path. Read the log when you need more, or end the command with `# raw` for full output.
 """
+
+
+# Only what sits between these two lines of CLAUDE.md is ever rewritten.
+BEGIN = "<!-- sandbox-policy: managed by setup/sandbox.py -->"
+END = "<!-- /sandbox-policy -->"
 
 
 class Conflict(Exception):
@@ -115,41 +122,63 @@ def claude(policy):
 
     memory = path_of(".claude", "CLAUDE.md")
     if os.path.exists(memory):
-        out[memory] = with_section(read(memory))
+        out[memory] = with_section(memory, read(memory))
     return out
 
 
-def with_section(text):
+def managed_span(path, text, begin, end):
+    """Where the marked block is, or None. Half a pair would hide a missing rule."""
+    if begin not in text and end not in text:
+        return None
+    if text.count(begin) != 1 or text.count(end) != 1 or text.index(end) < text.index(begin):
+        raise Conflict(f"{path} has a broken or repeated sandbox-policy marker; fix it, then run this again")
+    stop = text.index(end) + len(end)
+    return text.index(begin), stop + text[stop:].startswith("\n")
+
+
+def with_section(path, text):
+    block = f"{BEGIN}\n{SECTION}{END}\n"
+    span = managed_span(path, text, BEGIN, END)
+    if span:
+        return text[: span[0]] + block + text[span[1] :]
     match = re.search(r"^## (?:Sandbox|Commands and permissions)\n.*?(?=^#{1,2} |\Z)", text, re.M | re.S)
     if match:
+        if match.group(0).strip() != SECTION.strip():
+            heading = match.group(0).splitlines()[0]
+            raise Conflict(f"{path} has its own '{heading}' section; delete or rename it, then run this again")
         start, end = match.span()
     else:
         # Compact Instructions has to stay last, or this would join the compaction prompt.
         marker = re.search(r"^# Compact Instructions$", text, re.M)
         start = end = marker.start() if marker else len(text)
     before, after = text[:start], text[end:]
-    if not match and before and not before.endswith("\n\n"):
+    if before and not before.endswith("\n\n"):
         before = before.rstrip("\n") + "\n\n"
-    return before + SECTION + ("\n" + after if after else "")
+    return before + block + ("\n" + after if after else "")
 
 
 def markers(name):
-    return f"# >>> sandbox-policy {name} >>>\n", f"# <<< sandbox-policy {name} <<<\n"
+    return f"# >>> sandbox-policy {name} >>>", f"# <<< sandbox-policy {name} <<<"
 
 
-def without_block(text, name):
+def without_block(path, text, name):
+    span = managed_span(path, text, *markers(name))
+    return text[: span[0]] + text[span[1] :] if span else text
+
+
+def with_block(path, text, name, body, top=False):
     begin, end = markers(name)
-    return re.sub(re.escape(begin) + r".*?" + re.escape(end), "", text, flags=re.S)
-
-
-def with_block(text, name, body, top=False):
-    begin, end = markers(name)
-    block = begin + body + end
-    if begin in text:
-        return re.sub(re.escape(begin) + r".*?" + re.escape(end), lambda _: block, text, flags=re.S)
+    block = f"{begin}\n{body}{end}\n"
+    span = managed_span(path, text, begin, end)
+    if span:
+        return text[: span[0]] + block + text[span[1] :]
     if top:
         return block + "\n" + text if text else block
     return (text.rstrip("\n") + "\n\n" if text else "") + block
+
+
+def misplaced(path):
+    return Conflict(f"{path}: a sandbox-policy block is where it has no effect; delete it, then run this again")
 
 
 def refuse(path, data, keys):
@@ -175,24 +204,41 @@ def codex(policy):
         "network": {"enabled": False},
     }
     data = tomllib.loads(text)
-    current = data.get("permissions", {}).get("shared")
+    # Either key makes Codex ignore the profile, whatever else the file says.
+    refuse(path, data, ["sandbox_mode", "sandbox_workspace_write"])
+    current = data.get("permissions", {}).get("shared", {})
+    files = current.get("filesystem", {})
+    profile["filesystem"] = {
+        **{p: mode for p, mode in files.items() if mode in ("deny", "none")},
+        **profile["filesystem"],
+    }
     new = text
     # Codex rewrites this file, so compare values rather than looking for the markers.
     if current != profile or any(data.get(k) != v for k, v in top.items()):
-        rest = tomllib.loads(without_block(without_block(text, "keys"), "profile"))
-        refuse(path, rest, [*top, "sandbox_mode", "sandbox_workspace_write"])
+        rest = tomllib.loads(without_block(path, without_block(path, text, "keys"), "profile"))
+        refuse(path, rest, top)
         refuse(path, rest.get("permissions", {}), ["shared"])
+        dropped = [p for p in files if p not in profile["filesystem"]]
+        if dropped:
+            print(f"removing from Codex's profile (not in the policy): {', '.join(dropped)}")
         keys = "".join(f"{k} = {json.dumps(v)}\n" for k, v in top.items())
         tables = '[permissions.shared]\nextends = ":workspace"\n\n[permissions.shared.filesystem]\n'
-        tables += "".join(f'{json.dumps(p)} = "deny"\n' for p in profile["filesystem"])
+        tables += "".join(f'{json.dumps(p)} = {json.dumps(mode)}\n' for p, mode in profile["filesystem"].items())
         tables += "\n[permissions.shared.network]\nenabled = false\n"
-        new = with_block(with_block(text, "keys", keys, top=True), "profile", tables)
-        tomllib.loads(new)
+        new = with_block(path, with_block(path, text, "keys", keys, top=True), "profile", tables)
+        result = tomllib.loads(new)
+        if (any(result.get(k) != v for k, v in top.items())
+                or result.get("permissions", {}).get("shared") != profile):
+            raise misplaced(path)
+    rules_path = path_of(".codex", "rules", "shared.rules")
+    existing = read(rules_path)
+    if existing and not existing.startswith(GENERATED):
+        raise Conflict(f"{rules_path} was written by hand; move it aside, then run this again")
     rules = GENERATED + "".join(
         f'prefix_rule(pattern = {toml_list(p.split())}, decision = "prompt")\n'
         for p in command_prefixes(policy)
     )
-    return {path: new, path_of(".codex", "rules", "shared.rules"): rules}
+    return {path: new, rules_path: rules}
 
 
 def grok(policy):
@@ -215,12 +261,18 @@ def grok(policy):
     ask = [f"Bash({rule})" for rule in policy["ask_first"] + policy["outside_sandbox_ask_first"]]
     data = tomllib.loads(text)
     new = text
-    if (data.get("sandbox", {}).get("profile") != "shared"
-            or not set(ask) <= set(data.get("permission", {}).get("ask", []))):
-        rest = tomllib.loads(without_block(text, "rules"))
+    box, permission = data.get("sandbox", {}), data.get("permission", {})
+    if box.get("profile") != "shared" or not set(ask) <= set(permission.get("ask", [])):
+        rest = tomllib.loads(without_block(path, text, "rules"))
         refuse(path, rest, ["sandbox", "permission"])
-        body = f'[sandbox]\nprofile = "shared"\n\n[permission]\nask = {toml_list(ask)}\n'
-        new = with_block(text, "rules", body)
+        lost = [f"sandbox.{k}" for k in box if k != "profile"]
+        lost += [f"permission.{k}" for k in permission if k not in ("ask", "deny")]
+        if lost:
+            raise Conflict(f"{path}: rewriting the managed block would lose {', '.join(lost)}; remove it first")
+        body = f'[sandbox]\nprofile = "shared"\n\n[permission]\nask = {toml_list(union(permission.get("ask", []), ask))}\n'
+        if permission.get("deny"):
+            body += f"deny = {toml_list(permission['deny'])}\n"
+        new = with_block(path, text, "rules", body)
     if tomllib.loads(new).get("ui", {}).get("permission_mode") != "auto":
         line = 'permission_mode = "auto"'
         new, found = re.subn(r"(?ms)(^\[ui\]\n(?:(?!^\[).)*?)^permission_mode *=[^\n]*", rf"\g<1>{line}", new)
@@ -228,7 +280,11 @@ def grok(policy):
             new, found = re.subn(r"(?m)^\[ui\]\n", f"[ui]\n{line}\n", new)
         if not found:
             new = new.rstrip("\n") + f"\n\n[ui]\n{line}\n"
-    tomllib.loads(new)
+    result = tomllib.loads(new)
+    if (result.get("sandbox", {}).get("profile") != "shared"
+            or not set(ask) <= set(result.get("permission", {}).get("ask", []))
+            or result.get("ui", {}).get("permission_mode") != "auto"):
+        raise misplaced(path)
     return {path: new, profile_path: profiles}
 
 
@@ -266,7 +322,10 @@ def plan():
         policy = json.load(handle)
     wanted = {}
     for tool in (claude, codex, grok, antigravity, srt):
-        wanted.update(tool(policy))
+        try:
+            wanted.update(tool(policy))
+        except (json.JSONDecodeError, tomllib.TOMLDecodeError) as error:
+            raise Conflict(f"{tool.__name__}'s config does not parse: {error}") from error
     return {path: text for path, text in wanted.items() if text != read(path)}
 
 

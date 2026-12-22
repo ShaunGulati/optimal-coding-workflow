@@ -14,7 +14,7 @@ CLAUDE = {
     "model": "opus",
     "sandbox": {"enabled": False, "excludedCommands": ["bash *"], "filesystem": {"denyRead": ["~/.pgpass"]}},
 }
-MEMORY = "# Global rules\n\n## Commands and permissions\n- The sandbox is off.\n\n## Git\n- Branch.\n\n# Compact Instructions\nKeep.\n"
+MEMORY = "# Global rules\n\n## Git\n- Branch.\n\n# Compact Instructions\nKeep.\n"
 CODEX = 'notify = ["x"]\n\n[projects."/a"]\ntrust_level = "trusted"\n'
 GROK = '[ui]\nyolo = false\npermission_mode = "ask"\n'
 AGY = {"model": "m", "permissions": {"allow": ["command(mine)"]}}
@@ -63,9 +63,9 @@ class Sandbox(unittest.TestCase):
         self.assertEqual(after["permissions"]["allow"], ["Bash(ls)"])
         self.assertEqual(after["model"], "opus")
         text = self.memory.read_text()
-        self.assertNotIn("The sandbox is off", text)
         self.assertIn("## Commands and permissions\n- Bash runs in the macOS sandbox", text)
-        self.assertIn("## Git\n- Branch.\n\n# Compact Instructions\nKeep.\n", text)
+        self.assertIn("## Git\n- Branch.\n\n<!-- sandbox-policy", text)
+        self.assertTrue(text.endswith("<!-- /sandbox-policy -->\n\n# Compact Instructions\nKeep.\n"))
 
     def test_every_command_run_outside_the_sandbox_that_changes_the_machine_asks_first(self):
         policy = json.loads((ROOT / "setup" / "sandbox-policy.json").read_text())
@@ -135,6 +135,72 @@ class Sandbox(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("sandbox_mode", result.stdout + result.stderr)
         self.assertEqual(self.settings.read_text(), before)
+
+    def assert_refused(self, *paths):
+        before = {path: path.read_text() for path in paths}
+        for command in ("check", "apply"):
+            result = self.run_script(command)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("nothing changed", result.stdout)
+        self.assertEqual({path: path.read_text() for path in paths}, before)
+
+    def test_a_broken_marker_is_not_reported_as_in_force(self):
+        self.codex.write_text("# >>> sandbox-policy profile >>>\n" + CODEX)
+        self.assert_refused(self.codex, self.settings)
+        self.codex.write_text(CODEX)
+        self.grok.write_text(GROK + "\n# >>> sandbox-policy rules >>>\n")
+        self.assert_refused(self.grok, self.settings)
+
+    def test_keys_moved_under_a_table_are_not_reported_as_in_force(self):
+        self.apply()
+        text = self.codex.read_text()
+        start = text.index("# >>> sandbox-policy keys >>>")
+        end = text.index("# <<< sandbox-policy keys <<<\n") + len("# <<< sandbox-policy keys <<<\n")
+        block = text[start:end]
+        self.codex.write_text((text[:start] + text[end:]).replace("[projects.", "[other]\n" + block + "[projects."))
+        self.assert_refused(self.codex)
+
+    def test_a_legacy_sandbox_key_is_refused_even_when_the_profile_matches(self):
+        self.apply()
+        self.codex.write_text('sandbox_mode = "danger-full-access"\n' + self.codex.read_text())
+        self.assert_refused(self.codex)
+
+    def test_a_hand_written_codex_rules_file_is_kept(self):
+        rules = self.seed(".codex/rules/shared.rules", 'prefix_rule(pattern = ["curl"], decision = "forbidden")\n')
+        self.assert_refused(rules, self.settings)
+
+    def test_restrictions_added_inside_a_managed_block_survive(self):
+        self.apply()
+        grok = self.grok.read_text().replace('ask = [', 'deny = ["Bash(shutdown *)"]\nask = ["Bash(mine *)", ')
+        self.grok.write_text(grok.replace(' "Bash(rm -rf *)",', ""))
+        codex = self.codex.read_text().replace("[permissions.shared.filesystem]\n",
+                                               '[permissions.shared.filesystem]\n"/mine" = "deny"\n')
+        self.codex.write_text(codex.replace('approval_policy = "on-request"', 'approval_policy = "never"'))
+        self.apply()
+        permission = tomllib.loads(self.grok.read_text())["permission"]
+        self.assertIn("Bash(mine *)", permission["ask"])
+        self.assertIn("Bash(rm -rf *)", permission["ask"])
+        self.assertEqual(permission["deny"], ["Bash(shutdown *)"])
+        config = tomllib.loads(self.codex.read_text())
+        self.assertEqual(config["permissions"]["shared"]["filesystem"]["/mine"], "deny")
+        self.assertEqual(config["approval_policy"], "on-request")
+        self.assertEqual(self.run_script("check").returncode, 0)
+
+    def test_the_owners_own_section_in_claude_md_is_never_overwritten(self):
+        self.memory.write_text("# Rules\n\n## Sandbox\n- My rule.\n\n### Detail\n- More.\n")
+        self.assert_refused(self.memory, self.settings)
+
+    def test_only_the_marked_part_of_claude_md_is_managed(self):
+        self.memory.write_text("# Rules\n\n## Git\n- Branch.\n\n# Compact Instructions\nKeep.\n")
+        self.apply()
+        text = self.memory.read_text().replace("- Bash runs", "- Stale wording.\n- Bash runs")
+        self.memory.write_text(text.replace("<!-- /sandbox-policy -->\n", "<!-- /sandbox-policy -->\n- My rule.\n"))
+        self.apply()
+        after = self.memory.read_text()
+        self.assertNotIn("Stale wording", after)
+        self.assertIn("<!-- /sandbox-policy -->\n- My rule.\n", after)
+        self.assertEqual(after.count("## Commands and permissions"), 1)
+        self.assertTrue(after.endswith("# Compact Instructions\nKeep.\n"))
 
     def test_tools_that_are_not_installed_are_left_alone(self):
         for path in (self.grok, self.agy):

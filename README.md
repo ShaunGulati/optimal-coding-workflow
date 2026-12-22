@@ -135,7 +135,7 @@ agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or st
 
 ## Sandbox
 
-[setup/sandbox-policy.json](setup/sandbox-policy.json) is the one list of rules: paths to hide, paths commands may write, allowed domains, commands that run outside the sandbox, and commands that ask first. `python3 setup/sandbox.py apply` writes it into each tool's own config, and `check` lists any file that has drifted. There is no single sandbox for all of them: T3 Code runs Grok Build inside its own process, so it cannot be wrapped separately, and each tool's built-in sandbox is used.
+[setup/sandbox-policy.json](setup/sandbox-policy.json) is the one list of rules: paths to hide, paths commands may write, allowed domains, commands that run outside the sandbox, and commands that ask first. `python3 setup/sandbox.py apply` writes it into each tool's own config, and `check` lists the files `apply` would change. Restrictions you add yourself are kept and not reported, and so are extra allow rules in Antigravity and Grok. In `~/.claude/CLAUDE.md` only the marked block is rewritten. Claude's sandbox blocks writes to its own config, so run `apply` yourself when it has to change that. There is no single sandbox for all of them: T3 Code runs Grok Build inside its own process, so it cannot be wrapped separately, and each tool's built-in sandbox is used.
 
 | Tool | Commands can write | Key files and personal folders | Network | Destructive commands |
 |---|---|---|---|---|
