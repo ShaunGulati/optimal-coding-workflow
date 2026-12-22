@@ -87,7 +87,8 @@ agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or st
 Know the limits:
 
 - Ask rules match command text. `/bin/rm -rf` or a script that deletes slips past them; the write and read limits are what actually hold.
-- `gh` and `git push/pull/fetch` run outside Claude's sandbox, with your full access, and `git` runs the repo's hooks there. The same commands can send data out, as can any allowed domain that accepts uploads.
+- `gh`, `git push/pull/fetch/ls-remote` and `uv run pytest` run outside Claude's sandbox, with your full access. So do `git checkout/switch/merge/rebase/cherry-pick/submodule/worktree`, `brew install/upgrade`, `npm install -g` and `python3 setup/install.py apply`, which ask you first. `git` runs the repo's hooks there and `uv run pytest` runs the repo's code, so these can send data out, as can any allowed domain that accepts uploads.
+- `uv run pytest` is outside because the sandbox blocks system queries that torch makes on import, so torch 2.16 aborts inside it. Other commands that import torch still abort.
 - For Codex to ask *you* rather than its reviewer, set that T3 thread's mode to auto-accept edits.
 - Don't create `~/.cursor/sandbox.json`: T3 then refuses Grok Build text generation.
 
