@@ -135,14 +135,13 @@ agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or st
 
 ## Sandbox
 
-[setup/sandbox-policy.json](setup/sandbox-policy.json) is the one list of rules: paths to hide, paths commands may write, allowed domains, commands that run outside the sandbox, and commands that ask first. `python3 setup/sandbox.py apply` writes it into each tool's own config, and `check` lists any file that has drifted. There is no single sandbox for all of them: T3 Code runs Grok Build inside its own process and sets its own sandbox on every Codex turn, so each tool's built-in one is used.
+[setup/sandbox-policy.json](setup/sandbox-policy.json) is the one list of rules: paths to hide, paths commands may write, allowed domains, commands that run outside the sandbox, and commands that ask first. `python3 setup/sandbox.py apply` writes it into each tool's own config, and `check` lists any file that has drifted. There is no single sandbox for all of them: T3 Code runs Grok Build inside its own process, so it cannot be wrapped separately, and each tool's built-in sandbox is used.
 
 | Tool | Commands can write | Key files and personal folders | Network | Destructive commands |
 |---|---|---|---|---|
 | Claude Code | project, temp, package caches | hidden | allowed list; other hosts go to auto mode's review | ask you |
 | Antigravity CLI and T3 | project, temp, build caches | hidden by default | allowed list only | ask rule |
-| Codex CLI | project, temp | hidden | off; escalations go to auto review | rule sends them to auto review |
-| Codex in T3 (`auto`) | project, temp | **readable**: T3's per-turn sandbox replaces the profile | off; escalations go to auto review | rule sends them to auto review |
+| Codex CLI and T3 (`auto`) | project, temp | hidden | off; escalations go to auto review | rule sends them to auto review |
 | Grok Build CLI | project, temp, caches, `~/.grok` | hidden, except `~/.config/gh` and its own login | **open**: Grok cannot block it on macOS | ask you |
 | Grok Build in T3 (`auto`) | set by T3 (`cursorsandbox`) | not configurable | set by T3 | auto review |
 
