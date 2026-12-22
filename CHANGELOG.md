@@ -4,7 +4,7 @@ What changed in the workflow and why. Tool version bumps live in `state/` and in
 
 ## 2026-12-21: Grok Build rename, root AGENTS.md, leaner stack
 
-- **Root [AGENTS.md](AGENTS.md)** and [CLAUDE.md](CLAUDE.md) (`@AGENTS.md`) replace `setup/core.md`. Agents must keep the shared sections in `setup/codex-AGENTS.md`, `setup/gemini-workflow.md`, `setup/grok-workflow.md`, and `setup/cursor-workflow.mdc` aligned with each other and with `setup/routing.md` vs the installed Routing blocks under `config/`.
+- **Root [AGENTS.md](AGENTS.md)** and [CLAUDE.md](CLAUDE.md) (`@AGENTS.md`) replace `setup/core.md`, which no installer read. AGENTS.md is a note telling agents to keep the copies in `setup/` in step; `setup/` is the source and `config/` only a snapshot.
 - **Grok Build:** Cursor the product is now Grok Build ([announcement](https://grok.com/news/cursor-is-now-grok-build), [what's new](https://docs.grok.com/build/whats-new)). Display names and prose use that name; tool ids (`grok-build`, T3 `cursor`), paths like `~/.cursor`, and past changelog lines are unchanged. The app is `/Applications/Grok Build.app` on fresh installs or `/Applications/Cursor.app` otherwise. Included-model alerts read [docs.grok.com/build/agents-window/models-and-pricing](https://docs.grok.com/build/agents-window/models-and-pricing.md).
 - **Legacy `cursor-agent`:** Labelled a legacy channel; update path is the unified Grok CLI installer (`curl -fsSL https://x.ai/cli/unified/install.sh | bash`).
 - **Dropped from tracking:** .NET SDK, OpenJDK, and Azure Functions Core Tools (owner does not use Java/.NET). Azure CLI, Maven, and conda stay.
