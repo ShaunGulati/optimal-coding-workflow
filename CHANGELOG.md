@@ -24,5 +24,5 @@ What changed in the workflow and why. Tool version bumps live in `state/` and in
   - Grok CLI: `~/.grok/rules/`
   - Cursor: `~/.cursor/rules/workflow.mdc`
 - **pstack** is only run through `/setup-pstack` in Claude Code. Elsewhere it would overwrite `~/.cursor/rules/pstack-models.mdc`. The other agents get their model lines from `setup/`.
-- **Context7** is set up in Claude, Codex, Antigravity and Cursor. The Grok CLI picks it up through Cursor compat.
+- **Context7** is set up in Claude, Codex, Antigravity and Cursor. The Grok CLI picks it up from `~/.claude.json` through Claude compat.
 - **T3 telemetry** is off (`~/.t3/service.env`). Per-repo `t3.json` starts worktree threads with `uv sync`.

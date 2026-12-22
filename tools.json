@@ -35,7 +35,7 @@
       "name": "Antigravity CLI (agy)",
       "role": "Google AI Pro: large-repo exploration, long context, heavy slices",
       "installed": {"cmd": ["agy", "--version"]},
-      "upstream": {"type": "json_url", "url": "https://antigravity.google/api/releases.json", "field": "latest.cli.version"},
+      "upstream": {"type": "brew_cask", "cask": "antigravity-cli"},
       "changelog": "https://antigravity.google/docs/changelog/",
       "watch": "Model slugs and effort levels, GEMINI.md loading, plugin/skill support, MCP config location, AI Credit Overages defaults.",
       "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md"]
@@ -62,7 +62,7 @@
     {
       "id": "grok-cli",
       "name": "Grok CLI",
-      "role": "Terminal Grok; reads Claude/Cursor rules via compat settings",
+      "role": "Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat",
       "installed": {"cmd": ["grok", "--version"]},
       "upstream": {"type": "npm", "package": "@xai-official/grok"},
       "changelog": "https://www.npmjs.com/package/@xai-official/grok?activeTab=versions",

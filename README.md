@@ -21,10 +21,10 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.354 |  |
 | Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.179.0 |  |
 | T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261222.6600 |  |
-| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 |  |
+| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.1 |  |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build (Cursor app) | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.32.24 | 3.35.11 | update available |
-| Grok CLI | Terminal Grok; reads Claude/Cursor rules via compat settings | 1.0.52 | 1.0.116 | update available |
+| Grok CLI | Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
 | Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
@@ -41,7 +41,7 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 | Path | What it is |
 |---|---|
 | `config/` | Snapshot of the live files: `~/.claude`, `~/.codex`, `~/.gemini`, `~/.grok`, `~/.cursor`, `~/.srt-settings.json`, `~/.t3`. Secrets are redacted and the home path is written as `~`. |
-| `setup/` | Where the shared instructions come from: `core.md` (rules for all agents), `routing.md`, one file per agent, and the installers. |
+| `setup/` | `routing.md`, one instruction file per agent, and the installers. `core.md` is a reference copy of the shared rules that no installer reads, and `~/.claude/CLAUDE.md` is edited in place. |
 | `templates/` | Per-repo files to copy, such as `t3.json`. |
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
@@ -54,14 +54,15 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 After changing any agent's config on the Mac:
 
 ```bash
+git pull --rebase                      # the daily check commits to main
 python3 scripts/workflow.py snapshot   # copy live config in, record versions, scan for secrets
 git diff                               # see what really changed
-git commit -am "Route web research to grok-4.7"
+git add -A && git commit -m "Route web research to grok-4.7"
 ```
 
 To see what's out of date: `python3 scripts/workflow.py status`.
 
-To change the shared instructions, edit `setup/` and run `sh setup/install.sh`, then `sh setup/apply-routing.sh`. Then snapshot.
+To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.sh`. For the Codex, Grok and Cursor rules, edit their file in `setup/` and run `sh setup/install.sh`, then apply the routing again. The installer only appends to Claude's and Antigravity's files when the section is missing, so edit those two in place. Then snapshot.
 
 ## Update alerts
 

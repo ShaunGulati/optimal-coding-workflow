@@ -5,6 +5,7 @@
     {"src": "~/.claude/settings.json", "dest": "config/claude/settings.json"},
     {"src": "~/.claude/rules", "dest": "config/claude/rules"},
     {"src": "~/.claude/hooks", "dest": "config/claude/hooks"},
+    {"src": "~/.claude/bin", "dest": "config/claude/bin"},
     {"src": "~/.codex/AGENTS.md", "dest": "config/codex/AGENTS.md"},
     {"src": "~/.codex/hooks.json", "dest": "config/codex/hooks.json"},
     {"src": "~/.codex/config.toml", "dest": "config/codex/config.toml"},
