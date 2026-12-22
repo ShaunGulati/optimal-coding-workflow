@@ -31,20 +31,20 @@
 # Replaces ~/.cursor/rules/pstack-models.mdc in the grok CLI. One line per role.
 # defaults: 3
 # budget: medium (high)
-feature, refactoring: grok-4.7-build-fast
+feature, refactoring: grok-4.7-build
 bug-fix: grok-4.7
 perf-issue: grok-4.7
 hillclimb: grok-4.7
 judgment and prose: grok-4.7
 hardest tasks: grok-4.7
-how explorer: grok-4.7-build-fast
+how explorer: grok-4.7-build
 how explainer: grok-4.7
-why investigators: grok-4.7-build-fast
+why investigators: grok-4.7-build
 why synthesizer: grok-4.7
-reflect tooling: grok-4.7-build-fast
+reflect tooling: grok-4.7-build
 reflect judgment, divergent, synthesizer: grok-4.7
-arena runners: grok-4.7-build-fast, grok-4.7
+arena runners: grok-4.7-build, grok-4.7
 arena cross-judge pool: grok-4.7
-swarm workers: grok-4.7-build-fast
-architect runners: grok-4.7-build-fast, grok-4.7
+swarm workers: grok-4.7-build
+architect runners: grok-4.7-build, grok-4.7
 interrogate reviewers: grok-4.7
