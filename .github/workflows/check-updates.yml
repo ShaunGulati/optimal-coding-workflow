@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/upstream.json README.md
+          git add state/upstream.json docs/stack.md
           git diff --cached --quiet && exit 0
           git commit -m "Record upstream versions $(date -u +%F)"
           # Issues are already filed, so losing this state matters: retry if main moved.

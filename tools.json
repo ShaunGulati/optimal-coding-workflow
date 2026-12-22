@@ -9,7 +9,7 @@
       "update": "claude update",
       "changelog": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "watch": "Hook events and output fields (PreToolUse updatedInput/permissionDecision, UserPromptSubmit, PreCompact), sandbox settings, promptCacheTtl, model IDs, plugin and skill loading, CLAUDE.md/rules loading.",
-      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md", "setup/sandbox.py"]
+      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/instructions/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "codex",
@@ -20,7 +20,7 @@
       "update": "codex update",
       "changelog": "https://github.com/openai/codex/releases/tag/rust-v{version}",
       "watch": "hooks.json events and trust, AGENTS.md loading, model names (gpt-6.x), spawn_agent, MCP config keys.",
-      "affects": ["config/codex/", "setup/codex-AGENTS.md", "setup/sandbox.py"]
+      "affects": ["config/codex/", "setup/instructions/codex.md", "setup/sandbox.py"]
     },
     {
       "id": "t3code",
@@ -31,7 +31,7 @@
       "update": "# T3 Code (Nightly): use the app's update button",
       "changelog": "https://github.com/pingdotgg/t3code/releases/tag/v{version}",
       "watch": "delegate_task / orchestrator built-in instructions, provider model lists, t3.json schema, any agent personas or canDelegateTo support.",
-      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/", "setup/sandbox.py"]
+      "affects": ["setup/instructions/routing.md", "templates/t3.example.json", "config/t3/", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-cli",
@@ -42,7 +42,7 @@
       "update": "agy update",
       "changelog": "https://antigravity.google/docs/changelog/",
       "watch": "Model slugs and effort levels, GEMINI.md loading, plugin/skill support, MCP config location, AI Credit Overages defaults.",
-      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md", "setup/sandbox.py"]
+      "affects": ["config/gemini/", "setup/instructions/antigravity.md", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-models",
@@ -52,7 +52,7 @@
       "update": "# nothing to install: run `agy models`, then `python3 scripts/workflow.py snapshot`",
       "changelog": "https://antigravity.google/docs/changelog/?tab=hub",
       "watch": "Is gemini-4-neon (or Carbon) now on the subscription? Run `agy models` and compare with state/agy-models.txt; update the routing and pstack model lines.",
-      "affects": ["state/agy-models.txt", "setup/routing.md", "setup/gemini-pstack-models.md"]
+      "affects": ["state/agy-models.txt", "setup/instructions/routing.md", "setup/instructions/antigravity.md"]
     },
     {
       "id": "grok-build",
@@ -63,7 +63,7 @@
       "update": "# Grok Build: menu Grok Build > Check for Updates (still Cursor.app on older installs)",
       "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "First-party model names (grok-4.7, composer-2.5), which models bill extra, rules/skills/MCP loading.",
-      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md", "setup/sandbox.py"]
+      "affects": ["config/cursor/", "setup/instructions/shared.md", "setup/instructions/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "grok-cli",
@@ -74,7 +74,7 @@
       "update": "curl -fsSL https://x.ai/cli/unified/install.sh | bash   # once on 2.x: grok update",
       "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "2.x is the unified Grok Build CLI and replaces the old `agent` CLI (the installer may take over `agent`): [compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
-      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml", "setup/sandbox.py"]
+      "affects": ["config/grok/", "setup/instructions/grok-cli.md", "setup/grok-compat.toml", "setup/sandbox.py"]
     },
     {
       "id": "grok-bot",
@@ -107,7 +107,7 @@
       "update": "claude plugin update pstack@cursor-plugins",
       "changelog": "https://github.com/cursor/plugins/commits/main/pstack",
       "watch": "Role names in the pstack model config, /setup-pstack behaviour (it overwrites ~/.cursor/rules/pstack-models.mdc), new harnesses.",
-      "affects": ["config/claude/rules/pstack-models.md", "config/cursor/rules/pstack-models.mdc", "setup/gemini-pstack-models.md", "setup/codex-AGENTS.md"]
+      "affects": ["config/claude/rules/pstack-models.md", "config/cursor/rules/pstack-models.mdc", "setup/instructions/antigravity.md", "setup/instructions/codex.md"]
     },
     {
       "id": "mattpocock-skills",
@@ -115,10 +115,10 @@
       "role": "Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs",
       "installed": {"claude_plugin": "mattpocock-skills@claude-plugins-official"},
       "upstream": {"type": "github_file", "repo": "mattpocock/skills", "path": ".claude-plugin/plugin.json", "field": "version"},
-      "update": "claude plugin update mattpocock-skills@claude-plugins-official",
+      "update": "claude plugin update mattpocock-skills@claude-plugins-official && npx skills update -g",
       "changelog": "https://github.com/mattpocock/skills/blob/main/CHANGELOG.md",
       "watch": "Renamed or removed skills that CLAUDE.md names (/grill-with-docs, /to-spec, /to-tickets).",
-      "affects": ["config/claude/CLAUDE.md"]
+      "affects": ["setup/instructions/claude.md"]
     },
     {
       "id": "context7",
@@ -138,7 +138,7 @@
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
       "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
-      "affects": ["setup/routing.md", "config/claude/rules/pstack-models.md", "docs/agent-tuning.md"]
+      "affects": ["setup/instructions/routing.md", "config/claude/rules/pstack-models.md", "docs/agent-tuning.md"]
     },
     {
       "id": "models-openai",
@@ -148,7 +148,7 @@
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
       "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
-      "affects": ["setup/routing.md", "config/codex/", "docs/agent-tuning.md"]
+      "affects": ["setup/instructions/routing.md", "config/codex/", "docs/agent-tuning.md"]
     },
     {
       "id": "models-xai",
@@ -158,7 +158,7 @@
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
       "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
-      "affects": ["setup/routing.md", "config/grok/", "docs/agent-tuning.md"]
+      "affects": ["setup/instructions/routing.md", "config/grok/", "docs/agent-tuning.md"]
     },
     {
       "id": "models-google",
@@ -168,7 +168,7 @@
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
       "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
-      "affects": ["setup/routing.md", "setup/gemini-pstack-models.md", "docs/agent-tuning.md"]
+      "affects": ["setup/instructions/routing.md", "setup/instructions/antigravity.md", "docs/agent-tuning.md"]
     },
     {
       "id": "models-cursor",
@@ -178,7 +178,7 @@
       "update": "# nothing to install: check the model picker in Grok Build",
       "changelog": "https://docs.grok.com/build/agents-window/models-and-pricing",
       "watch": "Which models draw from the included pool, and which bill extra. If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
-      "affects": ["setup/routing.md", "setup/cursor-workflow.mdc", "docs/agent-tuning.md"]
+      "affects": ["setup/instructions/routing.md", "setup/instructions/shared.md", "docs/agent-tuning.md"]
     },
     {
       "id": "git",
@@ -428,16 +428,6 @@
       "upstream": {"type": "npm", "package": "ctx7"},
       "update": "npm i -g ctx7@latest",
       "changelog": "https://github.com/upstash/context7/releases",
-      "affects": []
-    },
-    {
-      "id": "openclaw",
-      "name": "OpenClaw",
-      "role": "Agent",
-      "installed": {"cmd": ["openclaw", "--version"]},
-      "upstream": {"type": "npm", "package": "openclaw"},
-      "update": "nvm install 24 --reinstall-packages-from=current; npm i -g openclaw@{version}   # needs Node 24.16+, not the 22 line",
-      "changelog": "https://github.com/openclaw/openclaw/releases",
       "affects": []
     },
     {
