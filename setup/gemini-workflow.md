@@ -24,29 +24,27 @@
 - Don't run `/setup-pstack` here: outside Claude Code it overwrites the Grok Build model file. The "pstack model configuration" below is this tool's pstack-models rule.
 
 ## Your role: Antigravity on Google AI Pro
-- You are the heavy workhorse and overflow: long multi-file builds, debugging and wide exploration on Gemini 4 Neon (Gemini Helium until Neon appears), including when Claude Pro's 5-hour limit is reached.
+- You are the heavy workhorse and overflow: long multi-file builds, debugging and wide exploration on Gemini Helium, including when Claude Pro's 5-hour limit is reached.
 - AI Credit Overages must stay at Never.
 
 ## pstack model configuration (Antigravity)
 # Replaces ~/.cursor/rules/pstack-models.mdc in Antigravity. One line per role.
-# gemini-4-neon-* may be missing from `agy models` (known account issue). If a Neon slug is
-# rejected, run that role with inherit-parent instead, and say so once per session.
 # defaults: 3
-# budget: medium (medium; high for hard work, never xhigh)
-feature, refactoring: gemini-4-neon-medium
-bug-fix: gemini-4-neon-high
-perf-issue: gemini-4-neon-high
-hillclimb: gemini-4-neon-medium
-judgment and prose: gemini-4-neon-high
-hardest tasks: gemini-4-neon-high
+# budget: medium (high for building and debugging, Google's default for Gemini Helium; never xhigh)
+feature, refactoring: gemini-helium-high
+bug-fix: gemini-helium-high
+perf-issue: gemini-helium-high
+hillclimb: gemini-helium-medium
+judgment and prose: gemini-helium-high
+hardest tasks: gemini-helium-high
 how explorer: gemini-4-hydrogen-low
-how explainer: gemini-4-neon-medium
+how explainer: gemini-helium-medium
 why investigators: gemini-4-hydrogen-low
-why synthesizer: gemini-4-neon-high
+why synthesizer: gemini-helium-high
 reflect tooling: gemini-4-hydrogen-low
-reflect judgment, divergent, synthesizer: gemini-4-neon-high
-arena runners: gemini-4-neon-high, gemini-helium-high
-arena cross-judge pool: gemini-4-neon-high, gemini-helium-high
+reflect judgment, divergent, synthesizer: gemini-helium-high
+arena runners: gemini-helium-high, gemini-4-hydrogen-high
+arena cross-judge pool: gemini-helium-high, gemini-4-hydrogen-high
 swarm workers: gemini-4-hydrogen-low
-architect runners: gemini-4-neon-high, gemini-helium-high
-interrogate reviewers: gemini-4-neon-high, gemini-helium-high
+architect runners: gemini-helium-high, gemini-4-hydrogen-high
+interrogate reviewers: gemini-helium-high, gemini-4-hydrogen-high

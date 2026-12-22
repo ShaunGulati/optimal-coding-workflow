@@ -137,8 +137,8 @@
       "upstream": {"type": "models_dev", "provider": "anthropic"},
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
-      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
-      "affects": ["setup/routing.md", "config/claude/rules/pstack-models.md"]
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
+      "affects": ["setup/routing.md", "config/claude/rules/pstack-models.md", "docs/agent-tuning.md"]
     },
     {
       "id": "models-openai",
@@ -147,8 +147,8 @@
       "upstream": {"type": "models_dev", "provider": "openai", "exclude": ["*-healthcare"]},
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
-      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
-      "affects": ["setup/routing.md", "config/codex/"]
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
+      "affects": ["setup/routing.md", "config/codex/", "docs/agent-tuning.md"]
     },
     {
       "id": "models-xai",
@@ -157,8 +157,8 @@
       "upstream": {"type": "models_dev", "provider": "xai"},
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
-      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
-      "affects": ["setup/routing.md", "config/grok/"]
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
+      "affects": ["setup/routing.md", "config/grok/", "docs/agent-tuning.md"]
     },
     {
       "id": "models-google",
@@ -167,8 +167,8 @@
       "upstream": {"type": "models_dev", "provider": "google"},
       "update": "# nothing to install: decide whether routing or pstack model lines should use it",
       "changelog": "https://models.dev",
-      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
-      "affects": ["setup/routing.md", "setup/gemini-pstack-models.md"]
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra? If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
+      "affects": ["setup/routing.md", "setup/gemini-pstack-models.md", "docs/agent-tuning.md"]
     },
     {
       "id": "models-cursor",
@@ -177,8 +177,8 @@
       "upstream": {"type": "regex_page", "url": "https://docs.grok.com/build/agents-window/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+| (?:[A-Z][A-Za-z]*|\\d+[kKmM]\\b))*", "exclude": ["*Fast"]},
       "update": "# nothing to install: check the model picker in Grok Build",
       "changelog": "https://docs.grok.com/build/agents-window/models-and-pricing",
-      "watch": "Which models draw from the included pool, and which bill extra.",
-      "affects": ["setup/routing.md", "setup/cursor-workflow.mdc"]
+      "watch": "Which models draw from the included pool, and which bill extra. If a route or role moves to it, audit the instructions again (docs/agent-tuning.md).",
+      "affects": ["setup/routing.md", "setup/cursor-workflow.mdc", "docs/agent-tuning.md"]
     },
     {
       "id": "git",
