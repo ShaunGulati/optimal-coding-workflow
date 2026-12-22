@@ -128,12 +128,13 @@ def claude(policy):
 
 def managed_span(path, text, begin, end):
     """Where the marked block is, or None. Half a pair would hide a missing rule."""
-    if begin not in text and end not in text:
+    # Whole lines only: a marker quoted in a sentence is the owner's text.
+    opens, closes = (list(re.finditer(rf"(?m)^{re.escape(mark)}[ \t\r]*$\n?", text)) for mark in (begin, end))
+    if not opens and not closes:
         return None
-    if text.count(begin) != 1 or text.count(end) != 1 or text.index(end) < text.index(begin):
+    if len(opens) != 1 or len(closes) != 1 or closes[0].start() < opens[0].end():
         raise Conflict(f"{path} has a broken or repeated sandbox-policy marker; fix it, then run this again")
-    stop = text.index(end) + len(end)
-    return text.index(begin), stop + text[stop:].startswith("\n")
+    return opens[0].start(), closes[0].end()
 
 
 def with_section(path, text):
@@ -266,12 +267,13 @@ def grok(policy):
         rest = tomllib.loads(without_block(path, text, "rules"))
         refuse(path, rest, ["sandbox", "permission"])
         lost = [f"sandbox.{k}" for k in box if k != "profile"]
-        lost += [f"permission.{k}" for k in permission if k not in ("ask", "deny")]
+        lost += [f"permission.{k}" for k in permission if k not in ("ask", "deny", "allow")]
         if lost:
             raise Conflict(f"{path}: rewriting the managed block would lose {', '.join(lost)}; remove it first")
         body = f'[sandbox]\nprofile = "shared"\n\n[permission]\nask = {toml_list(union(permission.get("ask", []), ask))}\n'
-        if permission.get("deny"):
-            body += f"deny = {toml_list(permission['deny'])}\n"
+        for key in ("deny", "allow"):
+            if permission.get(key):
+                body += f"{key} = {toml_list(permission[key])}\n"
         new = with_block(path, text, "rules", body)
     if tomllib.loads(new).get("ui", {}).get("permission_mode") != "auto":
         line = 'permission_mode = "auto"'

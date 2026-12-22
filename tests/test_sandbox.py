@@ -171,7 +171,7 @@ class Sandbox(unittest.TestCase):
 
     def test_restrictions_added_inside_a_managed_block_survive(self):
         self.apply()
-        grok = self.grok.read_text().replace('ask = [', 'deny = ["Bash(shutdown *)"]\nask = ["Bash(mine *)", ')
+        grok = self.grok.read_text().replace('ask = [', 'allow = ["Bash(ls)"]\ndeny = ["Bash(shutdown *)"]\nask = ["Bash(mine *)", ')
         self.grok.write_text(grok.replace(' "Bash(rm -rf *)",', ""))
         codex = self.codex.read_text().replace("[permissions.shared.filesystem]\n",
                                                '[permissions.shared.filesystem]\n"/mine" = "deny"\n')
@@ -181,6 +181,7 @@ class Sandbox(unittest.TestCase):
         self.assertIn("Bash(mine *)", permission["ask"])
         self.assertIn("Bash(rm -rf *)", permission["ask"])
         self.assertEqual(permission["deny"], ["Bash(shutdown *)"])
+        self.assertEqual(permission["allow"], ["Bash(ls)"])
         config = tomllib.loads(self.codex.read_text())
         self.assertEqual(config["permissions"]["shared"]["filesystem"]["/mine"], "deny")
         self.assertEqual(config["approval_policy"], "on-request")
@@ -188,6 +189,11 @@ class Sandbox(unittest.TestCase):
 
     def test_the_owners_own_section_in_claude_md_is_never_overwritten(self):
         self.memory.write_text("# Rules\n\n## Sandbox\n- My rule.\n\n### Detail\n- More.\n")
+        self.assert_refused(self.memory, self.settings)
+
+    def test_a_marker_quoted_in_a_sentence_is_not_a_marker(self):
+        self.memory.write_text("Use `<!-- sandbox-policy: managed by setup/sandbox.py -->` to start.\n"
+                               "## Sandbox\nKeep this.\nFinish with `<!-- /sandbox-policy -->`.\n")
         self.assert_refused(self.memory, self.settings)
 
     def test_only_the_marked_part_of_claude_md_is_managed(self):
