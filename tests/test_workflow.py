@@ -127,6 +127,20 @@ class IssueFailure(unittest.TestCase):
         self.assertEqual(new["a"]["version"], "1.0.0")
 
 
+class UnannouncedReleases(unittest.TestCase):
+    def test_a_check_without_github_does_not_use_up_an_alert(self):
+        upstream = {"a": {"version": "1.0.0"}}
+        changes, _errors, new = w.run_check(Check.tools[:2], upstream, {}, fetch=Check().fetch)
+        self.assertEqual([c[0] for c in changes], ["a", "b"])
+        self.assertEqual(new["a"]["version"], "1.0.0")
+        self.assertEqual(new["b"]["version"], "1.0.0", "a first sighting is the baseline")
+
+    def test_a_stable_release_does_not_hide_the_nightly_channel(self):
+        releases = [{"tag_name": "v0.1.18"}, {"tag_name": "v0.1.18-nightly.2"}]
+        src = {"type": "github_release", "repo": "o/r", "prerelease": True, "tag_prefix": "v", "tag_contains": "nightly"}
+        self.assertEqual(w.latest_version(src, lambda url: releases), "0.1.18-nightly.2")
+
+
 class Flags(unittest.TestCase):
     def test_flags_both_an_outdated_tool_and_a_lagging_feed(self):
         self.assertEqual(w.flag("1.0.0", "1.1.0"), "update available")

@@ -21,7 +21,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.354 |  |
 | Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.179.0 |  |
 | T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261222.6600 |  |
-| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.1 |  |
+| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 | feed behind: check its source |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build (Cursor app) | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.32.24 | 3.35.11 | update available |
 | Grok CLI | Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |

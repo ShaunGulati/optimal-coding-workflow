@@ -25,7 +25,7 @@
       "name": "T3 Code (Nightly)",
       "role": "Cockpit: threads, worktrees, delegate_task routing across providers",
       "installed": {"plist": "/Applications/T3 Code (Nightly).app"},
-      "upstream": {"type": "github_release", "repo": "pingdotgg/t3code", "prerelease": true, "tag_prefix": "v"},
+      "upstream": {"type": "github_release", "repo": "pingdotgg/t3code", "prerelease": true, "tag_contains": "nightly", "tag_prefix": "v"},
       "changelog": "https://github.com/pingdotgg/t3code/releases/tag/v{version}",
       "watch": "delegate_task / orchestrator built-in instructions, provider model lists, t3.json schema, any agent personas or canDelegateTo support.",
       "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/"]

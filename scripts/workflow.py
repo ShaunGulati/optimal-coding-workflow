@@ -3,8 +3,8 @@
 
   snapshot  copy the live config files into config/ (secrets redacted, home path -> ~),
             record installed versions in state/installed.json, refresh the README table
-  check     ask each tool's release feed for its latest version; with --write, record it in
-            state/upstream.json; with --github, open or update one issue per tool that moved
+  check     ask each tool's release feed for its latest version; with --github, open or
+            update one issue per tool that moved; with --write, save state/upstream.json
   status    installed vs latest-seen table
   scan      fail if anything in the repo looks like a secret or your git email
 
@@ -188,7 +188,8 @@ def latest_version(src: dict, fetch=http_json) -> str:
     if kind == "github_release":
         if src.get("prerelease"):
             releases = fetch(f"https://api.github.com/repos/{src['repo']}/releases?per_page=10")
-            tag = next(r["tag_name"] for r in releases if not r.get("draft"))
+            wanted = src.get("tag_contains", "")
+            tag = next(r["tag_name"] for r in releases if not r.get("draft") and wanted in r["tag_name"])
         else:
             tag = fetch(f"https://api.github.com/repos/{src['repo']}/releases/latest")["tag_name"]
         prefix = src.get("tag_prefix", "")
@@ -389,7 +390,9 @@ def run_check(tools: list[dict], upstream: dict, installed: dict, fetch=http_jso
                     errors.append((tid, f"issue not filed: {type(e).__name__}: {e}"))
                     continue
             changes.append((tid, old, latest, note))
-            entry["version"], entry["seen"] = latest, today()
+            # Recording is what silences a release, so only a run that filed the issue may do it.
+            if github or not old:
+                entry["version"], entry["seen"] = latest, today()
     return changes, errors, upstream
 
 
@@ -517,7 +520,7 @@ def main(argv=None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("snapshot").set_defaults(fn=cmd_snapshot)
     c = sub.add_parser("check")
-    c.add_argument("--write", action="store_true", help="record new versions in state/upstream.json")
+    c.add_argument("--write", action="store_true", help="update state/upstream.json (new releases only with --github)")
     c.add_argument("--github", action="store_true", help="open/update an issue per changed tool")
     c.add_argument("--only", nargs="*", help="tool ids to check")
     c.set_defaults(fn=cmd_check)
