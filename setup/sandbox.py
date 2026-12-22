@@ -150,7 +150,7 @@ def with_section(path, text):
         start, end = match.span()
     else:
         # Compact Instructions has to stay last, or this would join the compaction prompt.
-        marker = re.search(r"^# Compact Instructions$", text, re.M)
+        marker = re.search(r"^# Compact Instructions[ \t\r]*$", text, re.M)
         start = end = marker.start() if marker else len(text)
     before, after = text[:start], text[end:]
     if before and not before.endswith("\n\n"):

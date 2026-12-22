@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 
 from sandbox import Conflict, managed_span, path_of, read, write
 from sandbox import plan as sandbox_plan
@@ -41,8 +42,8 @@ TARGETS = [
 
 # A section runs to the next heading or marker, so the owner's own subsections survive.
 BOUNDARY = re.compile(r"(#{1,6} |<!--)")
-# Except in the pstack model lists, where "# ..." lines are comments.
-COMMENT = re.compile(r"# ([a-z]|Replaces )")
+# Except these comments in the pstack model lists, as earlier installs wrote them.
+COMMENT = re.compile(r"# (Replaces |defaults: |budget: |gemini-4-neon|rejected, )")
 # Headings an earlier installer wrote that the block no longer uses.
 RETIRED = {"## Shared with the other agents"}
 
@@ -84,7 +85,7 @@ def render(path, text, tool, parts):
     headings = {line.rstrip() for line in new.splitlines() if BOUNDARY.match(line) and line not in (BEGIN, END)}
     text, where = without_sections(text, headings | RETIRED)
     # Compact Instructions has to stay last, or the block would join the compaction prompt.
-    marker = re.search(r"^# Compact Instructions$", text, re.M)
+    marker = re.search(r"^# Compact Instructions[ \t\r]*$", text, re.M)
     last = marker.start() if marker else len(text)
     where = last if where is None else min(where, last)
     out = joined(text[:where], new, text[where:])
@@ -103,7 +104,11 @@ def plan():
         config = path_of(".grok", "config.toml")
         text = read(config)
         tables = read(os.path.join(HERE, "grok-compat.toml")).strip().split("\n\n")
-        missing = [table for table in tables if table.splitlines()[0] not in text.splitlines()]
+        try:
+            present = tomllib.loads(text).get("compat", {})
+        except tomllib.TOMLDecodeError as error:
+            raise Conflict(f"{config} is not valid TOML: {error}") from error
+        missing = [table for table in tables if table.splitlines()[0].strip("[]").split(".")[1] not in present]
         if missing:
             out[config] = text + "".join(f"\n{table}\n" for table in missing)
     out[path_of(".local", "bin", "agent-usage")] = read(os.path.join(HERE, "..", "scripts", "usage.py"))

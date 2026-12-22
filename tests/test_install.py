@@ -165,6 +165,25 @@ class Install(unittest.TestCase):
         self.apply()
         self.assertTrue(os.access(path, os.X_OK))
 
+    def test_a_commented_compat_header_is_not_added_twice(self):
+        path = self.home / ".grok" / "config.toml"
+        path.write_text("[compat.cursor] # local\nrules = false\n")
+        self.apply()
+        self.assertIn("claude", tomllib.loads(path.read_text())["compat"])
+
+    def test_the_owners_lowercase_heading_after_the_model_list_survives(self):
+        path = self.home / ".codex" / "AGENTS.md"
+        path.write_text("## pstack model configuration (Codex)\n# defaults: 3\nbug-fix: x\n\n# my preferences\n- keep me\n")
+        self.apply()
+        self.assertIn("# my preferences\n- keep me", path.read_text())
+        self.assertNotIn("bug-fix: x", path.read_text())
+
+    def test_trailing_spaces_do_not_hide_compact_instructions(self):
+        path = self.home / ".claude" / "CLAUDE.md"
+        path.write_text("# Compact Instructions  \nlast\n")
+        self.apply()
+        self.assertTrue(path.read_text().endswith("# Compact Instructions  \nlast\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
