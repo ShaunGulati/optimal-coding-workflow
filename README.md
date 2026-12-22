@@ -23,7 +23,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261222.6600 |  |
 | Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 | feed behind: check its source |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
-| Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.32.24 | 3.35.11 | update available |
+| Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.35.11 |  |
 | Grok CLI | Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
 | Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |

@@ -29,14 +29,15 @@ In T3 Code the thread I start in is the lead. Delegate the work below with `dele
 - Live web and X research, new releases, recent workarounds: `cursor` / `grok-4.7`. Send only the question, no repo dump, and check the URLs it returns before acting on them.
 - Large-repo exploration, long logs or docs (over ~100K tokens), extended debugging, heavy implementation slices: `antigravity` / `gemini-4-neon`, medium effort, high if stuck. Never xhigh.
 - Quick reads, file summaries, triage: `claudeAgent` / `claude-haiku-5-5` (under 100K tokens) or `antigravity` / `gemini-4-hydrogen` at low effort.
-- Feature slices once the spec is settled: `claudeAgent` / `claude-sonnet-5-5`, or `antigravity` / `gemini-4-neon` (medium) when Claude's 5-hour limit is low.
+- Feature slices once the spec is settled: `claudeAgent` / `claude-sonnet-5-6`, or `antigravity` / `gemini-4-neon` (medium) when Claude's 5-hour limit is low.
 - Scaffolding, boilerplate, bulk tests, burst work while the 5-hour limits cool down: `cursor` / `composer-2.5` (Standard, never Fast) or `codex` / `gpt-6-luna`.
 - Cold-read spec checks, high-risk diffs (auth, payments, data deletion, concurrency, migrations), tests still failing after 2 fixes, UI polish: `codex` / `gpt-6.3-astra`. ChatGPT Plus has a tight 5-hour cap, so only these; if Astra is out, `codex` / `gpt-6.2-sol`.
-- Routine review, always by a different family from the author: `claudeAgent` / `claude-opus-5-5` for code another model wrote; `codex` / `gpt-6.2-sol` or `antigravity` / `gemini-4-neon` for Claude's code.
+- Routine review, always by a different family from the author: `claudeAgent` / `claude-opus-5-6` for code another model wrote; `codex` / `gpt-6.2-sol` or `antigravity` / `gemini-4-neon` for Claude's code.
 - Planning, specs, architecture and the final summary stay in the lead thread.
 
 Delegation rules:
 - Each brief stands alone, because the child can't see this thread: the goal, exact file paths, constraints, and the proof or output format you need back.
+- Never use fast mode. On every `delegate_task` whose model has the option, pass `fastMode: false` (`grok-4.7` and `composer-2.5` default to true); for `codex` also pass `serviceTier: "default"`.
 - Parallel edits get `isolation:"worktree"`. Read-only research and reviews use the shared checkout.
 - On `cursor` (Grok Build) use only `grok-4.7` and `composer-2.5`: its Claude, GPT and Gemini models bill extra credit. Always name the model, never `default`.
 - Gemini 4 Carbon is only reachable through `cursor`, which bills extra: don't use it.
@@ -56,20 +57,20 @@ Delegation rules:
 # Replaces ~/.cursor/rules/pstack-models.mdc in the grok CLI. One line per role.
 # defaults: 3
 # budget: medium (high)
-feature, refactoring: grok-4.7-build-fast
+feature, refactoring: grok-4.7-build
 bug-fix: grok-4.7
 perf-issue: grok-4.7
 hillclimb: grok-4.7
 judgment and prose: grok-4.7
 hardest tasks: grok-4.7
-how explorer: grok-4.7-build-fast
+how explorer: grok-4.7-build
 how explainer: grok-4.7
-why investigators: grok-4.7-build-fast
+why investigators: grok-4.7-build
 why synthesizer: grok-4.7
-reflect tooling: grok-4.7-build-fast
+reflect tooling: grok-4.7-build
 reflect judgment, divergent, synthesizer: grok-4.7
-arena runners: grok-4.7-build-fast, grok-4.7
+arena runners: grok-4.7-build, grok-4.7
 arena cross-judge pool: grok-4.7
-swarm workers: grok-4.7-build-fast
-architect runners: grok-4.7-build-fast, grok-4.7
+swarm workers: grok-4.7-build
+architect runners: grok-4.7-build, grok-4.7
 interrogate reviewers: grok-4.7
