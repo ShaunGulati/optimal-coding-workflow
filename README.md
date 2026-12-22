@@ -97,6 +97,7 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 |---|---|
 | `config/` | Snapshot of the live files: `~/.claude`, `~/.codex`, `~/.gemini`, `~/.grok`, `~/.cursor`, `~/.srt-settings.json`, `~/.t3`. Secrets are redacted and the home path is written as `~`. |
 | `setup/` | `routing.md`, one instruction file per agent, `sandbox-policy.json`, and the installers. Root [AGENTS.md](AGENTS.md) tells agents how those shared sections stay in sync; `~/.claude/CLAUDE.md` is edited in place. |
+| `docs/agent-tuning.md` | Each vendor's prompting advice, what we changed because of it, and how to audit again. |
 | `templates/` | Per-repo files to copy, such as `t3.json`. |
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
@@ -132,6 +133,10 @@ agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or st
 ```
 
 `small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale and never counts as `ok`.
+
+## Token settings
+
+[docs/agent-tuning.md](docs/agent-tuning.md) says why each agent is set up the way it is, with sources and measurements. Claude's token settings live in `setup/claude-tuning.json`: `python3 setup/tune.py check` lists the ones that differ from `~/.claude/settings.json`, and `python3 setup/tune.py apply` writes them. Claude's sandbox blocks that file, so run `apply` yourself.
 
 ## Sandbox
 

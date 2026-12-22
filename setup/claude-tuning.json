@@ -1,0 +1,15 @@
+{
+  "autoCompactWindow": 200000,
+  "effortLevel": "medium",
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "skillOverrides": {
+    "google-agents-cli-adk-code": "name-only",
+    "google-agents-cli-deploy": "name-only",
+    "google-agents-cli-eval": "name-only",
+    "google-agents-cli-observability": "name-only",
+    "google-agents-cli-publish": "name-only",
+    "google-agents-cli-scaffold": "name-only",
+    "google-agents-cli-workflow": "name-only"
+  }
+}
