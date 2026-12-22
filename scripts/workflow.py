@@ -36,6 +36,7 @@ UPSTREAM_FILE = ROOT / "state" / "upstream.json"
 INSTALLED_FILE = ROOT / "state" / "installed.json"
 README = ROOT / "README.md"
 CELLAR = Path("/opt/homebrew/Cellar")
+CONDA_META = Path("/opt/miniconda3/conda-meta")
 
 
 def home() -> Path:
@@ -116,8 +117,17 @@ def git_email() -> str | None:
 VERSION_RE = re.compile(r"\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.-]+)?")
 
 
-def version_key(v: str) -> list[tuple[int, object]]:
-    return [(0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"[.\-+_]", v.lstrip("v")) if p]
+PRERELEASE_RE = re.compile(r"[-.]?(?:alpha|beta|rc|preview|pre|nightly|canary|dev)(?![a-z])")
+
+
+def version_key(v: str) -> tuple:
+    def parts(s: str) -> list[tuple[int, object]]:
+        return [(0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"[.\-+_]", s) if p]
+
+    v = v.lstrip("v")
+    pre = PRERELEASE_RE.search(v)
+    # 1.2.3 ranks above 1.2.3-rc.1: the middle element says "this is a final release".
+    return (parts(v[: pre.start()]), 0, parts(v[pre.start():])) if pre else (parts(v), 1, [])
 
 
 # Commit- and build-stamped versions: a date, then a hash that has no order of its own.
@@ -145,7 +155,30 @@ def _run(cmd: list[str]) -> tuple[int, str]:
         return 127, str(e)
 
 
+def _day(timestamp: str | None) -> str | None:
+    return timestamp[:10].replace("-", ".") if timestamp else None
+
+
 def installed_version(spec: dict) -> str | None:
+    # Commit-tracked plugins and skills have no comparable version, only the day they were installed.
+    if "claude_plugin_date" in spec:
+        data = load_json(home() / ".claude" / "plugins" / "installed_plugins.json", {})
+        entries = data.get("plugins", {}).get(spec["claude_plugin_date"], [])
+        return _day(entries[0].get("lastUpdated")) if entries else None
+    if "skills_date" in spec:
+        skills = load_json(home() / ".agents" / ".skill-lock.json", {}).get("skills", {}).values()
+        days = [k.get("updatedAt") for k in skills if k.get("source") == spec["skills_date"]]
+        return _day(max(filter(None, days), default=None))
+    if "mtime" in spec:
+        try:
+            stamp = Path(spec["mtime"].replace("~", str(home()), 1)).stat().st_mtime
+        except OSError:
+            return None
+        return dt.datetime.fromtimestamp(stamp, dt.timezone.utc).strftime("%Y.%m.%d")
+    if "conda" in spec:
+        record = re.compile(re.escape(spec["conda"]) + r"-(\d[^-]*)-[^-]+\.json")
+        found = [m[1] for p in CONDA_META.glob("*.json") if (m := record.fullmatch(p.name))]
+        return max(found, key=version_key, default=None)
     if "brew" in spec:
         # Directory names, not `brew list`: brew writes to its own prefix and fails in a sandbox.
         try:
@@ -223,14 +256,16 @@ def listed_names(src: dict, fetch, text) -> list[str]:
 def latest_version(src: dict, fetch=http_json, text=http_text) -> str | list[str]:
     if src["type"] in SET_TYPES:
         return listed_names(src, fetch, text)
-    version = _feed_version(src, fetch)
+    version = _feed_version(src, fetch, text)
     if not VERSION_SAFE_RE.fullmatch(version):
         raise ValueError(f"unexpected characters in version: {version[:60]!r}")
     return version
 
 
-def _feed_version(src: dict, fetch) -> str:
+def _feed_version(src: dict, fetch, text) -> str:
     kind = src["type"]
+    if kind == "text_url":
+        return text(src["url"]).strip()
     if kind == "npm":
         return fetch(f"https://registry.npmjs.org/{src['package']}/{src.get('tag', 'latest')}")["version"]
     if kind == "pypi":
@@ -385,6 +420,15 @@ def cmd_snapshot(args) -> int:
 # ---------------------------------------------------------------- check
 
 
+def update_command(tool: dict, new: str | None) -> str:
+    return tool.get("update", "# no update step configured in tools.json").replace("{version}", new or "")
+
+
+def marker(item: str) -> str:
+    """Hidden in what we post, so a run whose state never got pushed does not post it again."""
+    return f"<!-- reported:{item} -->"
+
+
 def issue_body(tool: dict, new: str | list[str], old: str | None, installed: str | None) -> str:
     if isinstance(new, list):
         changelog = tool.get("changelog", "")
@@ -392,7 +436,9 @@ def issue_body(tool: dict, new: str | list[str], old: str | None, installed: str
     else:
         changelog = tool.get("changelog", "").replace("{version}", new)
         headline = [
-            f"**{tool['name']} {new}** is out (last recorded: {old or 'none'}; on the Mac at last snapshot: {installed or 'n/a'})."
+            # Code spans: a version such as www.example.com would otherwise become a link.
+            f"**{tool['name']}** `{new}` is out (last recorded: `{old or 'none'}`; "
+            f"on the Mac at last snapshot: `{installed or 'n/a'}`)."
         ]
     lines = [
         *headline,
@@ -402,7 +448,7 @@ def issue_body(tool: dict, new: str | list[str], old: str | None, installed: str
         "",
         "### How to update",
         "```",
-        tool.get("update", "# no update step configured in tools.json"),
+        update_command(tool, None if isinstance(new, list) else new),
         "```",
         "",
         "### What to look for",
@@ -419,6 +465,7 @@ def issue_body(tool: dict, new: str | list[str], old: str | None, installed: str
         "",
         "<!-- for agents: read the release notes above, compare against the files listed, and open a PR",
         "     that edits setup/ and config/ only when a change is required; otherwise comment why not. -->",
+        *[marker(i) for i in (new if isinstance(new, list) else [new])],
     ]
     return "\n".join(lines)
 
@@ -449,21 +496,40 @@ class GitHub:
             if e.code != 422:  # 422 = already exists
                 raise
 
+    def _already_posted(self, issues: list[dict], items: list[str]) -> tuple[list[str], int | None]:
+        """Returns the items no recent issue mentions yet, and an issue that mentions one that is."""
+        fresh, where = list(items), None
+        for issue in issues:
+            n = issue["number"]
+            comments = self.call("GET", f"/issues/{n}/comments?per_page=100") or []
+            posted = "\n".join(str(c.get("body") or "") for c in [issue, *comments])
+            seen = [i for i in fresh if marker(i) in posted]
+            if seen:
+                where = where or n
+                fresh = [i for i in fresh if i not in seen]
+        return fresh, where
+
     def report(self, tool: dict, new: str | list[str], old: str | None, installed: str | None) -> str:
         label = f"tool:{tool['id']}"
         self.ensure_label("tool-update", "1d76db")
         self.ensure_label(label, "c5def5")
+        issues = self.call("GET", f"/issues?state=all&labels=tool-update,{label}&per_page=5") or []
+        issues = [i for i in issues if "pull_request" not in i]
+        fresh, where = self._already_posted(issues, new if isinstance(new, list) else [new])
+        if not fresh:
+            return f"already in #{where}"
         if isinstance(new, list):
-            text = ", ".join(new)
-            title = f"{tool['name']}: new {text}"[:200]
+            new = fresh
+            title = f"{tool['name']}: new {', '.join(new)}"[:200]
             comment = f"Also new: {', '.join(f'`{n}`' for n in new)}"
         else:
             title = f"{tool['name']} {new}: review for workflow changes"
-            comment = f"Now **{new}** (was {old}). {tool.get('changelog', '').replace('{version}', new)}".strip()
-        open_issues = self.call("GET", f"/issues?state=open&labels=tool-update,{label}&per_page=5") or []
-        open_issues = [i for i in open_issues if "pull_request" not in i]
+            changelog = tool.get("changelog", "").replace("{version}", new)
+            comment = f"Now `{new}` (was `{old}`). {changelog}".strip()
+        open_issues = [i for i in issues if i.get("state", "open") == "open"]
         if open_issues:
             n = open_issues[0]["number"]
+            comment = "\n".join([comment, *[marker(i) for i in fresh]])
             self.call("POST", f"/issues/{n}/comments", {"body": comment})
             self.call("PATCH", f"/issues/{n}", {"title": title})
             return f"updated #{n}"
@@ -531,7 +597,7 @@ def cmd_check(args) -> int:
     changes, errors, new_upstream = run_check(tools, load_json(UPSTREAM_FILE, {}), installed, github=github)
 
     out = ["| Tool | Was | Now | Issue |", "|---|---|---|---|"]
-    out += [f"| {t} | {o or '-'} | {n} | {note or '-'} |" for t, o, n, note in changes]
+    out += [f"| {t} | {f'`{o}`' if o else '-'} | `{n}` | {note or '-'} |" for t, o, n, note in changes]
     report = "\n".join(out) if changes else "No tool has a new version."
     if errors:
         report += "\n\n**Failed** (a feed error means its source in tools.json needs fixing):\n" + "\n".join(f"- {t}: {e}" for t, e in errors)
@@ -551,7 +617,10 @@ def cmd_check(args) -> int:
 def flag(installed: str | None, latest: str | None) -> str:
     if not (installed and latest):
         return ""
-    if bool(DATED_RE.fullmatch(installed)) != bool(DATED_RE.fullmatch(latest)):
+    commit = DATED_RE.fullmatch(latest)
+    if commit and re.fullmatch(r"\d{4}\.\d\d\.\d\d", installed):
+        return "update available" if commit[1] > installed else ""
+    if bool(DATED_RE.fullmatch(installed)) != bool(commit):
         return ""  # a release number and a commit date say nothing about each other
     if is_newer(latest, installed):
         return "update available"
@@ -564,7 +633,7 @@ def update_lines(tools: list[dict], installed: dict, upstream: dict) -> list[str
     for t in tools:
         i, u = installed.get(t["id"]), upstream.get(t["id"], {}).get("version")
         if flag(i, u) == "update available":
-            lines += [f"# {t['name']} {i} -> {u}", t.get("update", "# no update step configured in tools.json")]
+            lines += [f"# {t['name']} {i} -> {u}", update_command(t, u)]
     return lines
 
 

@@ -70,10 +70,10 @@
       "name": "Grok CLI",
       "role": "Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat",
       "installed": {"cmd": ["grok", "--version"]},
-      "upstream": {"type": "npm", "package": "@xai-official/grok"},
-      "update": "grok update",
-      "changelog": "https://www.npmjs.com/package/@xai-official/grok?activeTab=versions",
-      "watch": "[compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
+      "upstream": {"type": "text_url", "url": "https://x.ai/cli/unified/latest"},
+      "update": "curl -fsSL https://x.ai/cli/unified/install.sh | bash   # once on 2.x: grok update",
+      "changelog": "https://docs.grok.com/build/whats-new",
+      "watch": "2.x unifies the Grok CLI and the Cursor `agent` CLI (the installer may take over `agent`): [compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
       "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml"]
     },
     {
@@ -174,7 +174,7 @@
       "id": "models-cursor",
       "name": "Grok Build included models",
       "role": "New-model alert",
-      "upstream": {"type": "regex_page", "url": "https://cursor.com/docs/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*\\b"},
+      "upstream": {"type": "regex_page", "url": "https://cursor.com/docs/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+| (?:[A-Z][A-Za-z]*|\\d+[kKmM]\\b))*", "exclude": ["*Fast"]},
       "update": "# nothing to install: check the model picker in Cursor",
       "changelog": "https://cursor.com/docs/models-and-pricing",
       "watch": "Which models draw from the included pool, and which bill extra.",
@@ -355,8 +355,8 @@
       "name": "PowerShell",
       "role": "Shell",
       "installed": {"cmd": ["pwsh", "--version"]},
-      "upstream": {"type": "brew_formula", "formula": "powershell"},
-      "update": "brew upgrade --cask powershell",
+      "upstream": {"type": "github_release", "repo": "PowerShell/PowerShell", "tag_prefix": "v"},
+      "update": "curl -fLO https://github.com/PowerShell/PowerShell/releases/download/v{version}/powershell-{version}-osx-arm64.pkg && sudo installer -pkg powershell-{version}-osx-arm64.pkg -target /",
       "changelog": "https://github.com/PowerShell/PowerShell/releases",
       "affects": []
     },
@@ -396,7 +396,7 @@
       "role": "JavaScript packages",
       "installed": {"cmd": ["npm", "--version"]},
       "upstream": {"type": "npm", "package": "npm"},
-      "update": "npm i -g npm@latest",
+      "update": "nvm install 22 --reinstall-packages-from=current; npm i -g npm@{version}",
       "changelog": "https://github.com/npm/cli/releases",
       "affects": []
     },
@@ -406,7 +406,7 @@
       "role": "Package manager shims",
       "installed": {"cmd": ["corepack", "--version"]},
       "upstream": {"type": "npm", "package": "corepack"},
-      "update": "npm i -g corepack@latest",
+      "update": "nvm install 22 --reinstall-packages-from=current; npm i -g corepack@{version}",
       "changelog": "https://github.com/nodejs/corepack/releases",
       "affects": []
     },
@@ -436,7 +436,7 @@
       "role": "Agent",
       "installed": {"cmd": ["openclaw", "--version"]},
       "upstream": {"type": "npm", "package": "openclaw"},
-      "update": "npm i -g openclaw@latest",
+      "update": "nvm install 24 --reinstall-packages-from=current; npm i -g openclaw@{version}   # needs Node 24.16+, not the 22 line",
       "changelog": "https://github.com/openclaw/openclaw/releases",
       "affects": []
     },
@@ -604,9 +604,9 @@
       "id": "origin-apps",
       "name": "origin-apps plugin",
       "role": "Claude Code plugin",
-      "installed": {"claude_plugin": "origin-apps@cursor-plugins"},
+      "installed": {"claude_plugin_date": "origin-apps@cursor-plugins"},
       "upstream": {"type": "github_commit", "repo": "cursor/plugins", "path": "origin-apps"},
-      "update": "claude plugin update origin-apps@cursor-plugins",
+      "update": "claude plugin marketplace update cursor-plugins && claude plugin uninstall origin-apps@cursor-plugins && claude plugin install origin-apps@cursor-plugins",
       "changelog": "https://github.com/cursor/plugins/commits/HEAD/origin-apps",
       "affects": ["config/claude/settings.json"]
     },
@@ -614,9 +614,9 @@
       "id": "lua-lsp",
       "name": "lua-lsp plugin",
       "role": "Claude Code plugin",
-      "installed": {"claude_plugin": "lua-lsp@claude-plugins-official"},
+      "installed": {"claude_plugin_date": "lua-lsp@claude-plugins-official"},
       "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/lua-lsp"},
-      "update": "claude plugin update lua-lsp@claude-plugins-official",
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall lua-lsp@claude-plugins-official && claude plugin install lua-lsp@claude-plugins-official",
       "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/lua-lsp",
       "affects": ["config/claude/settings.json"]
     },
@@ -624,9 +624,9 @@
       "id": "swift-lsp",
       "name": "swift-lsp plugin",
       "role": "Claude Code plugin",
-      "installed": {"claude_plugin": "swift-lsp@claude-plugins-official"},
+      "installed": {"claude_plugin_date": "swift-lsp@claude-plugins-official"},
       "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/swift-lsp"},
-      "update": "claude plugin update swift-lsp@claude-plugins-official",
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall swift-lsp@claude-plugins-official && claude plugin install swift-lsp@claude-plugins-official",
       "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/swift-lsp",
       "affects": ["config/claude/settings.json"]
     },
@@ -634,9 +634,9 @@
       "id": "typescript-lsp",
       "name": "typescript-lsp plugin",
       "role": "Claude Code plugin",
-      "installed": {"claude_plugin": "typescript-lsp@claude-plugins-official"},
+      "installed": {"claude_plugin_date": "typescript-lsp@claude-plugins-official"},
       "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/typescript-lsp"},
-      "update": "claude plugin update typescript-lsp@claude-plugins-official",
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall typescript-lsp@claude-plugins-official && claude plugin install typescript-lsp@claude-plugins-official",
       "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/typescript-lsp",
       "affects": ["config/claude/settings.json"]
     },
@@ -644,6 +644,7 @@
       "id": "find-skills",
       "name": "find-skills skill",
       "role": "Skill from vercel-labs/skills",
+      "installed": {"skills_date": "vercel-labs/skills"},
       "upstream": {"type": "github_commit", "repo": "vercel-labs/skills", "path": "skills/find-skills"},
       "update": "npx skills update -g",
       "changelog": "https://github.com/vercel-labs/skills/commits/HEAD/skills/find-skills",
@@ -653,6 +654,7 @@
       "id": "agents-cli-skills",
       "name": "Google Agents CLI skills",
       "role": "Skills from google/agents-cli",
+      "installed": {"skills_date": "google/agents-cli"},
       "upstream": {"type": "github_commit", "repo": "google/agents-cli", "path": "skills"},
       "update": "npx skills update -g",
       "changelog": "https://github.com/google/agents-cli/commits/HEAD/skills",
@@ -662,6 +664,7 @@
       "id": "antigravity-sdk-plugin",
       "name": "google-antigravity-sdk plugin",
       "role": "Gemini plugin",
+      "installed": {"mtime": "~/.gemini/config/plugins/google-antigravity-sdk/plugin.json"},
       "upstream": {"type": "github_commit", "repo": "google-antigravity/antigravity-sdk-python", "path": "skills/google-antigravity-sdk"},
       "update": "# reinstall the plugin in ~/.gemini/config/plugins from the repo",
       "changelog": "https://github.com/google-antigravity/antigravity-sdk-python/commits/HEAD/skills/google-antigravity-sdk",
@@ -684,6 +687,56 @@
       "update": "uvx mcpdoc@latest --help   # refreshes the uvx cache; then restart the agent",
       "changelog": "https://github.com/langchain-ai/mcpdoc/releases",
       "affects": ["config/cursor/mcp.json", "config/codex/config.toml", "config/gemini/mcp_config.json"]
+    },
+    {
+      "id": "conda",
+      "name": "conda (Miniconda)",
+      "role": "Default python3 environment",
+      "installed": {"conda": "conda"},
+      "upstream": {"type": "json_url", "url": "https://api.anaconda.org/package/anaconda/conda", "field": "latest_version"},
+      "update": "conda update -n base conda",
+      "changelog": "https://github.com/conda/conda/blob/main/CHANGELOG.md",
+      "affects": []
+    },
+    {
+      "id": "conda-python",
+      "name": "Python 3.13 (conda base)",
+      "role": "Default python3",
+      "installed": {"conda": "python"},
+      "upstream": {"type": "brew_formula", "formula": "python@3.13"},
+      "update": "conda update -n base python",
+      "changelog": "https://docs.python.org/3.13/whatsnew/changelog.html",
+      "affects": []
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET SDK",
+      "role": ".NET builds",
+      "installed": {"brew": "dotnet"},
+      "upstream": {"type": "brew_formula", "formula": "dotnet"},
+      "update": "brew upgrade dotnet",
+      "changelog": "https://github.com/dotnet/core/releases",
+      "affects": []
+    },
+    {
+      "id": "openjdk",
+      "name": "OpenJDK (Homebrew)",
+      "role": "Java, used by Maven",
+      "installed": {"brew": "openjdk"},
+      "upstream": {"type": "brew_formula", "formula": "openjdk"},
+      "update": "brew upgrade openjdk",
+      "changelog": "https://jdk.java.net/",
+      "affects": []
+    },
+    {
+      "id": "azure-functions-core-tools",
+      "name": "Azure Functions Core Tools",
+      "role": "Local Azure Functions",
+      "installed": {"brew": "azure-functions-core-tools@4"},
+      "upstream": {"type": "github_release", "repo": "Azure/azure-functions-core-tools"},
+      "update": "brew upgrade azure-functions-core-tools@4",
+      "changelog": "https://github.com/Azure/azure-functions-core-tools/releases",
+      "affects": []
     }
   ]
 }

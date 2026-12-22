@@ -34,7 +34,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | OpenAI models | New-model alert | - | 34 models |  |
 | xAI models | New-model alert | - | 11 models |  |
 | Google models | New-model alert | - | 37 models |  |
-| Grok Build included models | New-model alert | - | 4 models |  |
+| Grok Build included models | New-model alert | - | 5 models |  |
 | Git | Version control | 2.47.1 | 2.98.0 | update available |
 | Git LFS | Large files in git | 3.7.1 | 3.8.1 | update available |
 | GitHub CLI | Issues and pull requests | 2.78.0 | 2.108.0 | update available |
@@ -77,15 +77,20 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Ollama | Local models | 0.40.23 | 0.40.25 | update available |
 | Obsidian | Notes | 1.14.4 | 1.15.1 | update available |
 | Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
-| origin-apps plugin | Claude Code plugin | 0.1.0 | 2026.09.30-0390402 |  |
-| lua-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
-| swift-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
-| typescript-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
-| find-skills skill | Skill from vercel-labs/skills | - | 2026.12.21-e9ba77b |  |
-| Google Agents CLI skills | Skills from google/agents-cli | - | 2026.12.18-e5b94d7 |  |
-| google-antigravity-sdk plugin | Gemini plugin | - | 2026.11.12-313e097 |  |
+| origin-apps plugin | Claude Code plugin | 2026.12.20 | 2026.09.30-0390402 |  |
+| lua-lsp plugin | Claude Code plugin | 2026.08.08 | 2026.11.06-cb421c8 | update available |
+| swift-lsp plugin | Claude Code plugin | 2026.10.26 | 2026.11.06-cb421c8 | update available |
+| typescript-lsp plugin | Claude Code plugin | 2026.11.17 | 2026.11.06-cb421c8 |  |
+| find-skills skill | Skill from vercel-labs/skills | 2026.10.12 | 2026.12.21-e9ba77b | update available |
+| Google Agents CLI skills | Skills from google/agents-cli | 2026.08.06 | 2026.12.18-e5b94d7 | update available |
+| google-antigravity-sdk plugin | Gemini plugin | 2026.08.06 | 2026.11.12-313e097 | update available |
 | mcp-remote | MCP bridge (Linear) | - | 0.19.0 |  |
 | mcpdoc | MCP server for ADK docs | - | 0.0.10 |  |
+| conda (Miniconda) | Default python3 environment | 25.11.1 | 26.11.0 | update available |
+| Python 3.13 (conda base) | Default python3 | 3.13.11 | 3.13.18 | update available |
+| .NET SDK | .NET builds | 10.0.301 | 11.0.101 | update available |
+| OpenJDK (Homebrew) | Java, used by Maven | 24.0.2 | 27.0.1.1 | update available |
+| Azure Functions Core Tools | Local Azure Functions | 4.2.1 | 4.17.0 | update available |
 
 _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-updates` workflow._
 <!-- stack:end -->
@@ -123,7 +128,9 @@ To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.s
 
 The `check-updates` workflow runs every day at 14:17 UTC. Run it by hand from the Actions tab to check sooner. For each tool whose release feed shows a newer version, it opens an issue labelled `tool-update` and `tool:<id>` and assigns it to me, so GitHub notifies me. If that tool already has an open issue, it adds a comment and retitles the issue instead of opening another. Each issue says how to update, links the release notes, and lists what to look for and which files might need changing. Close it with one line: what changed, or "no workflow change".
 
-New models raise the same kind of issue, listing only the new names: Anthropic, OpenAI, xAI and Google from [models.dev](https://models.dev), and Grok Build's included models from Cursor's pricing page. A name is remembered after a feed drops it, so it never alerts twice.
+New models raise the same kind of issue, listing only the new names: Anthropic, OpenAI, xAI and Google from [models.dev](https://models.dev), and Grok Build's included models from Cursor's pricing page. A name is remembered after a feed drops it, so it never alerts twice. Cursor's Fast variants are ignored.
+
+Each post carries a hidden marker, so if a run files an issue but cannot push its state, the next run does not post the same thing again.
 
 The first check of a new entry records what is there and opens nothing. The status table still flags it if the Mac is behind.
 
@@ -140,12 +147,13 @@ If a feed breaks (a URL moves, or a page stops naming any model), the run fails,
    | `npm`, `pypi` | `package` |
    | `github_release` | `repo`, `tag_prefix`, `prerelease`, `tag_contains` |
    | `github_file` | `repo`, `path`, `field` |
+   | `text_url` | `url` that answers with just a version |
    | `github_commit` | `repo`, `path`: for plugins and skills with no version |
    | `json_url` | `url`, `field` |
    | `models_dev` | `provider`, `exclude` (patterns) |
    | `regex_page` | `url`, `pattern` |
 
-3. `installed` is one of `{"brew": "<formula>"}`, `{"cmd": [...]}`, `{"plist": "/Applications/X.app"}` or `{"claude_plugin": "name@marketplace"}`.
+3. `installed` is one of `{"brew": "<formula>"}`, `{"cmd": [...]}`, `{"plist": "/Applications/X.app"}`, `{"claude_plugin": "name@marketplace"}` or `{"conda": "<package>"}`. For a `github_commit` entry, use the install day instead: `{"claude_plugin_date": "name@marketplace"}`, `{"skills_date": "owner/repo"}` or `{"mtime": "<file>"}`. `{version}` in `update` becomes the new version.
 4. Run `python3 scripts/workflow.py check --only <id> --write` to record the baseline, then `snapshot`.
 
 ## Safety

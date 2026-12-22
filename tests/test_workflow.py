@@ -1,3 +1,5 @@
+import json
+import os
 import sys
 import tempfile
 import unittest
@@ -320,6 +322,116 @@ class ModelLists(unittest.TestCase):
                 w.record_listing({"cmd": ["echo", "You are not authenticated.\n - grok-4.6"], "ids": True,
                                   "dest": "codex.txt"}, None)
                 self.assertEqual((root / "codex.txt").read_text(), "gpt-9\n")
+
+
+TOOLS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parent.parent / "tools.json").read_text())["tools"]}
+
+
+class Review(unittest.TestCase):
+    def test_a_plain_text_version_feed(self):
+        src = {"type": "text_url", "url": "https://x/latest"}
+        self.assertEqual(w.latest_version(src, text=lambda u: "2.0.25\n"), "2.0.25")
+        with self.assertRaises(ValueError):
+            w.latest_version(src, text=lambda u: "<Error>NoSuchKey</Error>")
+
+    def test_grok_cli_follows_the_unified_channel(self):
+        self.assertEqual(TOOLS["grok-cli"]["upstream"]["url"], "https://x.ai/cli/unified/latest")
+
+    def test_cursor_variants_are_their_own_models_but_fast_is_ignored(self):
+        page = ("* Composer 2.5 Mini (SpaceXSI)\n* Composer 2.5 (Fast)\n* Grok 4.7 500k (Fast)\n"
+                "* Grok 4.7 500k\n* Grok 4.7 Fast\n* Grok 4.8-mini\nGrok 4.7 uses the window. Composer 2.5. On")
+        got = w.latest_version(TOOLS["models-cursor"]["upstream"], text=lambda u: page)
+        self.assertEqual(got, ["Composer 2.5", "Composer 2.5 Mini", "Grok 4.7", "Grok 4.7 500k", "Grok 4.8-mini"])
+
+    def test_a_final_release_is_newer_than_its_prereleases(self):
+        self.assertTrue(w.is_newer("1.2.3", "1.2.3-rc.1"))
+        self.assertFalse(w.is_newer("1.2.3-rc.1", "1.2.3"))
+        self.assertTrue(w.is_newer("1.2.3-rc.2", "1.2.3-rc.1"))
+        self.assertTrue(w.is_newer("1.2.4-beta.1", "1.2.3"))
+        self.assertTrue(w.is_newer("0.1.18-nightly.20261223.1", "0.1.18-nightly.20261222.6600"))
+        self.assertTrue(w.is_newer("4.0.1-53be01da", "4.0.0"))
+
+    def test_update_commands_name_the_new_version(self):
+        tool = {"id": "a", "name": "A", "update": "install a@{version}"}
+        self.assertEqual(w.update_lines([tool], {"a": "1.0.0"}, {"a": {"version": "1.1.0"}})[1], "install a@1.1.0")
+        self.assertIn("install a@1.1.0", w.issue_body(tool, "1.1.0", "1.0.0", "1.0.0"))
+
+    def test_feed_versions_are_code_formatted_so_they_cannot_autolink(self):
+        body = w.issue_body({"id": "a", "name": "A"}, "www.example.com", "1.0", None)
+        self.assertIn("`www.example.com`", body)
+        self.assertNotIn(" www.example.com", body)
+
+    def test_a_commit_tracked_item_is_outdated_when_installed_before_the_commit(self):
+        self.assertEqual(w.flag("2026.08.08", "2026.11.06-cb421c8"), "update available")
+        self.assertEqual(w.flag("2026.12.20", "2026.09.30-0390402"), "")
+
+    def test_every_commit_tracked_tool_has_a_dated_installed_reader(self):
+        for t in TOOLS.values():
+            if t["upstream"]["type"] == "github_commit":
+                self.assertTrue(set(t.get("installed", {})) & {"claude_plugin_date", "skills_date", "mtime"}, t["id"])
+
+    def test_dated_installed_readers_and_conda(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            (home / ".claude" / "plugins").mkdir(parents=True)
+            (home / ".claude" / "plugins" / "installed_plugins.json").write_text(
+                json.dumps({"plugins": {"p@m": [{"version": "1.0.0", "lastUpdated": "2026-08-08T07:00:00Z"}]}}))
+            (home / ".agents").mkdir()
+            (home / ".agents" / ".skill-lock.json").write_text(json.dumps({"skills": {
+                "x": {"source": "o/r", "updatedAt": "2026-08-06T02:00:00Z"},
+                "y": {"source": "o/r", "updatedAt": "2026-10-12T22:00:00Z"}}}))
+            (home / "plugin.json").write_text("{}")
+            os.utime(home / "plugin.json", (1_790_000_000, 1_790_000_000))
+            meta = home / "conda-meta"
+            meta.mkdir()
+            for name in ("conda-25.11.1-py313_0", "conda-libmamba-solver-25.1.0-py_0", "python-3.13.11-h_0"):
+                (meta / f"{name}.json").write_text("{}")
+            with mock.patch.dict(os.environ, {"WORKFLOW_HOME": d}), mock.patch.object(w, "CONDA_META", meta):
+                self.assertEqual(w.installed_version({"claude_plugin_date": "p@m"}), "2026.08.08")
+                self.assertEqual(w.installed_version({"skills_date": "o/r"}), "2026.10.12")
+                self.assertEqual(w.installed_version({"mtime": "~/plugin.json"}), "2026.09.21")
+                self.assertEqual(w.installed_version({"conda": "conda"}), "25.11.1")
+                self.assertIsNone(w.installed_version({"skills_date": "absent"}))
+
+
+class IssueGitHub(w.GitHub):
+    """Remembers what was posted, like the real thing between two runs whose state push failed."""
+
+    def __init__(self):
+        super().__init__("me/repo", "t")
+        self.issues, self.comments = [], []
+
+    def call(self, method, path, body=None):
+        if method == "GET":
+            return self.comments if "/comments" in path else self.issues
+        if method == "POST" and path == "/issues":
+            self.issues.append({"number": 7, "state": "open", "body": body["body"]})
+            return self.issues[-1]
+        if method == "POST" and path.endswith("/comments"):
+            self.comments.append(body)
+        return {}
+
+
+class Idempotent(unittest.TestCase):
+    tool = {"id": "a", "name": "A"}
+
+    def test_the_same_version_is_posted_once(self):
+        gh = IssueGitHub()
+        gh.report(self.tool, "1.1.0", "1.0.0", None)
+        self.assertEqual(gh.report(self.tool, "1.1.0", "1.0.0", None), "already in #7")
+        gh.report(self.tool, "1.2.0", "1.0.0", None)
+        gh.report(self.tool, "1.2.0", "1.0.0", None)
+        self.assertEqual(len(gh.comments), 1)
+        gh.issues[0]["state"] = "closed"
+        self.assertEqual(gh.report(self.tool, "1.1.0", "1.0.0", None), "already in #7")
+
+    def test_only_ids_not_yet_posted_are_added(self):
+        gh = IssueGitHub()
+        gh.report(self.tool, ["m-1"], None, None)
+        gh.report(self.tool, ["m-1", "m-2"], None, None)
+        self.assertNotIn("m-1", gh.comments[0]["body"])
+        self.assertIn("`m-2`", gh.comments[0]["body"])
+        self.assertEqual(gh.report(self.tool, ["m-2", "m-1"], None, None), "already in #7")
 
 
 if __name__ == "__main__":
