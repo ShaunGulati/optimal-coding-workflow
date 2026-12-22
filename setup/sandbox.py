@@ -133,7 +133,7 @@ def managed_span(path, text, begin, end):
     if not opens and not closes:
         return None
     if len(opens) != 1 or len(closes) != 1 or closes[0].start() < opens[0].end():
-        raise Conflict(f"{path} has a broken or repeated sandbox-policy marker; fix it, then run this again")
+        raise Conflict(f"{path} has a broken or repeated managed-block marker; fix it, then run this again")
     return opens[0].start(), closes[0].end()
 
 

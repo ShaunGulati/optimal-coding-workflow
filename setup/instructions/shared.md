@@ -1,9 +1,3 @@
----
-description: Shared coding workflow
-alwaysApply: true
----
-# Coding workflow (shared by Claude Code, Codex, Antigravity and Grok)
-
 ## How work flows
 - Turn a vague request into a spec before coding: ask the questions that settle scope, domain terms and test seams, then split the work into vertical slices (each one narrow path through schema, API, UI and tests). One slice per fresh thread or worktree.
 - Before starting, read `.claude/task-context/HANDOFF.md` if it exists: another agent may have left the previous slice there.
@@ -23,4 +17,3 @@ alwaysApply: true
 - Branch for any non-trivial change. Small atomic commits, imperative subject lines.
 - Check `git status` and `git diff` before committing.
 - Never force-push main, master or develop, and never merge a PR unless I ask.
-
