@@ -100,8 +100,9 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
 | `state/agy-models.txt` | `agy models` at the last snapshot (shows when Neon arrives). |
+| `state/*-models.txt` | Also the model ids `grok models`, `cursor-agent models` and Codex's model cache listed. A command that fails or isn't logged in keeps the old file. |
 | `tools.json` | Every tracked tool: how to read its installed version, its release feed, its changelog, what to check when it changes, and which files it affects. |
-| `scripts/workflow.py` | `snapshot`, `check`, `status`, `scan`. |
+| `scripts/workflow.py` | `snapshot`, `check`, `status`, `updates`, `scan`. |
 
 ## Day to day
 
@@ -114,15 +115,38 @@ git diff                               # see what really changed
 git add -A && git commit -m "Route web research to grok-4.7"
 ```
 
-To see what's out of date: `python3 scripts/workflow.py status`.
+To see what's out of date: `python3 scripts/workflow.py status`. To get the commands that update it: `python3 scripts/workflow.py updates`. It only prints them; lines starting with `#` are manual steps.
 
 To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.sh`. For the Codex, Grok and Cursor rules, edit their file in `setup/` and run `sh setup/install.sh`, then apply the routing again. The installer only appends to Claude's and Antigravity's files when the section is missing, so edit those two in place. Then snapshot.
 
 ## Update alerts
 
-The `check-updates` workflow runs every day at 14:17 UTC. Run it by hand from the Actions tab to check sooner. For each tool whose release feed shows a newer version, it opens an issue labelled `tool-update` and `tool:<id>` and assigns it to me, so GitHub notifies me. If that tool already has an open issue, it adds a comment and retitles the issue instead of opening another. Each issue links the release notes and lists what to look for and which files might need changing. Close it with one line: what changed, or "no workflow change".
+The `check-updates` workflow runs every day at 14:17 UTC. Run it by hand from the Actions tab to check sooner. For each tool whose release feed shows a newer version, it opens an issue labelled `tool-update` and `tool:<id>` and assigns it to me, so GitHub notifies me. If that tool already has an open issue, it adds a comment and retitles the issue instead of opening another. Each issue says how to update, links the release notes, and lists what to look for and which files might need changing. Close it with one line: what changed, or "no workflow change".
 
-If a feed breaks (a URL moves), the run fails, so GitHub emails me, and the other tools are still recorded. To track another tool, add it to `tools.json`.
+New models raise the same kind of issue, listing only the new names: Anthropic, OpenAI, xAI and Google from [models.dev](https://models.dev), and Grok Build's included models from Cursor's pricing page. A name is remembered after a feed drops it, so it never alerts twice.
+
+The first check of a new entry records what is there and opens nothing. The status table still flags it if the Mac is behind.
+
+If a feed breaks (a URL moves, or a page stops naming any model), the run fails, so GitHub emails me, and the other tools are still recorded.
+
+### Adding a tool
+
+1. Add an entry to `tools.json`: `id`, `name`, `role`, `upstream`, `update` (the exact command, or `# the manual step`), `changelog` (may contain `{version}`), `affects`, and optionally `watch` and `installed`.
+2. Pick the `upstream` type:
+
+   | `type` | Fields |
+   |---|---|
+   | `brew_formula`, `brew_cask` | `formula`; `cask`, and `cut` to drop a build suffix such as `-53be01da` |
+   | `npm`, `pypi` | `package` |
+   | `github_release` | `repo`, `tag_prefix`, `prerelease`, `tag_contains` |
+   | `github_file` | `repo`, `path`, `field` |
+   | `github_commit` | `repo`, `path`: for plugins and skills with no version |
+   | `json_url` | `url`, `field` |
+   | `models_dev` | `provider`, `exclude` (patterns) |
+   | `regex_page` | `url`, `pattern` |
+
+3. `installed` is one of `{"brew": "<formula>"}`, `{"cmd": [...]}`, `{"plist": "/Applications/X.app"}` or `{"claude_plugin": "name@marketplace"}`.
+4. Run `python3 scripts/workflow.py check --only <id> --write` to record the baseline, then `snapshot`.
 
 ## Safety
 

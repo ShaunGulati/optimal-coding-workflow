@@ -2,6 +2,15 @@
 
 What changed in the workflow and why. Tool version bumps live in `state/` and in `tool-update` issues; this file is for the decisions.
 
+## 2026-12-21: update alerts for everything
+
+- **Every coding tool, app, plugin, skill source and packaged MCP server** is in `tools.json`; the "supporting" group is gone.
+- **New-model alerts** for Anthropic, OpenAI, xAI, Google and Grok Build's included models.
+- **A first sighting is a silent baseline**, so adding a tool opens no issue.
+- **How to update** is in each issue and in `workflow.py updates`.
+- **Routing** names Claude Sonnet 5.6 and Opus 5.6.
+- **No fast mode.** Delegations pass `fastMode: false` (and `serviceTier: "default"` for Codex), and the Grok CLI role models use `grok-4.7-build`, not `-fast`. Apply with `sh setup/apply-routing.sh`, and `sh setup/install.sh` for Grok.
+
 ## 2026-12-21: first version
 
 - **T3 Code as the cockpit.** The lead thread delegates with `delegate_task`, using the table in `setup/routing.md`. There's no exception for small tasks, and the routing overrides T3's built-in "ordinary tasks need no T3 tools". The first test thread did the research itself because of that line and a stale memory.
