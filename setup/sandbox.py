@@ -142,7 +142,7 @@ def with_section(path, text):
     span = managed_span(path, text, BEGIN, END)
     if span:
         return text[: span[0]] + block + text[span[1] :]
-    match = re.search(r"^## (?:Sandbox|Commands and permissions)\n.*?(?=^#{1,2} |\Z)", text, re.M | re.S)
+    match = re.search(r"^## (?:Sandbox|Commands and permissions)\n.*?(?=^#{1,2} |^<!--|\Z)", text, re.M | re.S)
     if match:
         if match.group(0).strip() != SECTION.strip():
             heading = match.group(0).splitlines()[0]

@@ -1,11 +1,16 @@
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "setup"))
+import sandbox  # noqa: E402
+
 BEGIN = "<!-- workflow: managed by setup/install.py -->"
 
 # What an install from before the managed block left behind, with the owner's own text around it.
@@ -112,6 +117,53 @@ class Install(unittest.TestCase):
     def test_the_first_backup_is_kept(self):
         self.apply()
         self.assertEqual(self.text(".claude/CLAUDE.md.bak-install"), OLD_CLAUDE)
+
+    def test_the_owners_subsections_survive_and_dropped_lines_are_reported(self):
+        path = self.home / ".claude" / "CLAUDE.md"
+        path.write_text("## Git\n- old git rule\n\n### Personal\n- keep me\n\n# my preferences\n- and me\n")
+        result = self.run_install("apply")
+        self.assertIn("- keep me", path.read_text())
+        self.assertIn("- and me", path.read_text())
+        self.assertIn("- old git rule", result.stdout)
+
+    def test_a_grok_config_with_one_compat_table_stays_valid(self):
+        path = self.home / ".grok" / "config.toml"
+        path.write_text("[compat.cursor]\nrules = false\n")
+        self.apply()
+        parsed = tomllib.loads(path.read_text())
+        self.assertFalse(parsed["compat"]["claude"]["rules"])
+
+    def test_a_sandbox_conflict_leaves_every_file_alone(self):
+        path = self.home / ".claude" / "CLAUDE.md"
+        path.write_text("## Commands and permissions\n- my own\n")
+        result = self.run_install("apply")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(path.read_text(), "## Commands and permissions\n- my own\n")
+        self.assertFalse((self.home / ".codex" / "AGENTS.md").exists())
+
+    def test_an_unmarked_sandbox_section_is_migrated(self):
+        (self.home / ".claude" / "CLAUDE.md").write_text(sandbox.SECTION + "\n# Compact Instructions\nlast\n")
+        self.apply()
+        self.assertEqual(self.run_install("check").returncode, 0)
+
+    def test_the_block_never_lands_in_the_compaction_prompt(self):
+        path = self.home / ".claude" / "CLAUDE.md"
+        path.write_text("# Compact Instructions\nlast\n\n## Shared with the other agents\n- old\n")
+        self.apply()
+        self.assertLess(path.read_text().index(BEGIN), path.read_text().index("# Compact Instructions"))
+
+    def test_a_missing_claude_is_left_alone(self):
+        shutil.rmtree(self.home / ".claude")
+        self.apply()
+        self.assertFalse((self.home / ".claude").exists())
+        self.assertEqual(self.run_install("check").returncode, 0)
+
+    def test_agent_usage_is_made_executable_again(self):
+        self.apply()
+        path = self.home / ".local/bin/agent-usage"
+        path.chmod(0o644)
+        self.apply()
+        self.assertTrue(os.access(path, os.X_OK))
 
 
 if __name__ == "__main__":
