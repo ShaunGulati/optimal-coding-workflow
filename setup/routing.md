@@ -7,6 +7,7 @@ In T3 Code the thread I start in is the lead. Delegate the work below with `dele
 Check usage first:
 - Before starting a task and before each `delegate_task`, run `~/.local/bin/agent-usage --need small|medium|large` (small: quick read or triage; medium: one slice or a review; large: heavy implementation, long exploration, many files).
 - If the provider you would pick is `low`, take the next provider in that line that is `ok`; if none is, the `ok` provider with the most remaining that suits the job (`antigravity` / `gemini-helium`, `claudeAgent` / `claude-sonnet-5-6`, `codex` / `gpt-6-luna`; a review still goes to another family). Say which and why in one line.
+- Exit 1 with a table means no provider is known to have room, not that the command failed. Never pick a `low` provider then: use an `unknown` or `stale` one, and if all are `low`, stop and tell me.
 - If usage is `unknown`, `stale` or the command fails, follow the line as written and say usage was unreadable.
 - If your own provider is `low`, delegate implementation and tell me.
 - The percentages are of each window, so this is a rough guard, not a token forecast.
