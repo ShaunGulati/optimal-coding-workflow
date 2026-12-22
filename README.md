@@ -30,8 +30,62 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
 | Matt Pocock skills | Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs | 1.3.1 | 1.3.2 | update available |
 | Context7 MCP | Current library docs for every agent | - | 4.9.15 |  |
-
-Supporting: brew 7.0.12, cargo 1.98.0, gh 2.78.0, git 2.47.1, macOS 27.2.1, node 22.18.0, npm 10.9.3, python3 3.13.11, uv 0.10.7
+| Anthropic models | New-model alert | - | 18 models |  |
+| OpenAI models | New-model alert | - | 34 models |  |
+| xAI models | New-model alert | - | 11 models |  |
+| Google models | New-model alert | - | 37 models |  |
+| Grok Build included models | New-model alert | - | 4 models |  |
+| Git | Version control | 2.47.1 | 2.98.0 | update available |
+| Git LFS | Large files in git | 3.7.1 | 3.8.1 | update available |
+| GitHub CLI | Issues and pull requests | 2.78.0 | 2.108.0 | update available |
+| jq | JSON in scripts and hooks | 1.7.1 | 1.8.2 | update available |
+| ripgrep | Code search | 14.1.1 | 16.0.0 | update available |
+| fd | File search | 10.3.0 | 10.5.2 | update available |
+| Neovim | Editor | 0.11.4 | 0.13.0 | update available |
+| lazygit | Git TUI | 0.44.1 | 0.68.0 | update available |
+| pnpm | JavaScript packages | 12.4.1 | 12.30.1 | update available |
+| Yarn | JavaScript packages | 1.22.22 | 1.22.22 |  |
+| uv | Python packages and uvx | 0.10.7 | 0.14.0 | update available |
+| Python 3.13 (Homebrew) | Python | 3.13.7 | 3.13.18 | update available |
+| pyenv | Python versions | 2.4.22 | 2.9.1 | update available |
+| Maven | Java builds | 3.9.11 | 3.10.3 | update available |
+| Graphviz | Diagrams | 12.2.1 | 16.1.2 | update available |
+| Pandoc | Document conversion | 3.6 | 3.15 | update available |
+| Azure CLI | Azure | 2.76.0 | 2.94.1 | update available |
+| PowerShell | Shell | 7.4.6 | 7.7.1 | update available |
+| Homebrew | Package manager | 7.0.12 | 7.0.22 | update available |
+| Node.js 22 (nvm) | JavaScript runtime in use | 22.18.0 | 22.24.0 | update available |
+| Node.js (Homebrew) | Current Node line | 23.4.0 | 26.15.1 | update available |
+| npm | JavaScript packages | 10.9.3 | 12.2.3 | update available |
+| Corepack | Package manager shims | 0.33.0 | 0.37.0 | update available |
+| markdownlint-cli | Markdown lint | 0.48.0 | 0.50.1 | update available |
+| ctx7 | Context7 CLI | 0.13.6 | 0.13.6 |  |
+| OpenClaw | Agent | 2026.3.2 | 2026.12.17 | update available |
+| Rust toolchain | rustc and cargo | 1.98.0 | 1.100.1 | update available |
+| rustup | Rust toolchain manager | 1.29.0 | 1.29.4 | update available |
+| cargo-deny | Dependency audit | 0.22.3 | 0.22.3 |  |
+| cargo-tarpaulin | Rust coverage | 0.32.8 | 0.39.0 | update available |
+| Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
+| Cursor Agent CLI | Terminal Cursor agent | 2026.10.14-0f9edde | 2026.12.15-99da7c2 | update available |
+| Google Agents CLI | ADK agent projects | 1.3.1 | 1.18.1 | update available |
+| macOS | Operating system | 27.2.1 | 27.3 | update available |
+| Claude desktop | Desktop app | 19.39161.7 | 19.39161.7 |  |
+| Docker Desktop | Containers | 4.57.0 | 4.103.0 | update available |
+| kitty | Terminal | 0.37.0 | 0.51.1 | update available |
+| GitHub Desktop | Git GUI | 3.5.2 | 4.0.1 | update available |
+| Postman | API client | 11.59.3 | 12.42.1 | update available |
+| Ollama | Local models | 0.40.23 | 0.40.25 | update available |
+| Obsidian | Notes | 1.14.4 | 1.15.1 | update available |
+| Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
+| origin-apps plugin | Claude Code plugin | 0.1.0 | 2026.09.30-0390402 |  |
+| lua-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
+| swift-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
+| typescript-lsp plugin | Claude Code plugin | 1.0.0 | 2026.11.06-cb421c8 |  |
+| find-skills skill | Skill from vercel-labs/skills | - | 2026.12.21-e9ba77b |  |
+| Google Agents CLI skills | Skills from google/agents-cli | - | 2026.12.18-e5b94d7 |  |
+| google-antigravity-sdk plugin | Gemini plugin | - | 2026.11.12-313e097 |  |
+| mcp-remote | MCP bridge (Linear) | - | 0.19.0 |  |
+| mcpdoc | MCP server for ADK docs | - | 0.0.10 |  |
 
 _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-updates` workflow._
 <!-- stack:end -->
