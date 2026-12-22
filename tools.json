@@ -6,9 +6,10 @@
       "role": "Lead agent (Claude Pro): specs, architecture, core slices",
       "installed": {"cmd": ["claude", "--version"]},
       "upstream": {"type": "npm", "package": "@anthropic-ai/claude-code"},
+      "update": "claude update",
       "changelog": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "watch": "Hook events and output fields (PreToolUse updatedInput/permissionDecision, UserPromptSubmit, PreCompact), sandbox settings, promptCacheTtl, model IDs, plugin and skill loading, CLAUDE.md/rules loading.",
-      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md"]
+      "affects": ["config/claude/settings.json", "config/claude/hooks/", "config/claude/CLAUDE.md", "setup/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "codex",
@@ -16,58 +17,64 @@
       "role": "ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap)",
       "installed": {"cmd": ["codex", "--version"]},
       "upstream": {"type": "github_release", "repo": "openai/codex", "tag_prefix": "rust-v"},
+      "update": "codex update",
       "changelog": "https://github.com/openai/codex/releases/tag/rust-v{version}",
       "watch": "hooks.json events and trust, AGENTS.md loading, model names (gpt-6.x), spawn_agent, MCP config keys.",
-      "affects": ["config/codex/", "setup/codex-AGENTS.md"]
+      "affects": ["config/codex/", "setup/codex-AGENTS.md", "setup/sandbox.py"]
     },
     {
       "id": "t3code",
       "name": "T3 Code (Nightly)",
       "role": "Cockpit: threads, worktrees, delegate_task routing across providers",
       "installed": {"plist": "/Applications/T3 Code (Nightly).app"},
-      "upstream": {"type": "github_release", "repo": "pingdotgg/t3code", "prerelease": true, "tag_prefix": "v"},
+      "upstream": {"type": "github_release", "repo": "pingdotgg/t3code", "prerelease": true, "tag_contains": "nightly", "tag_prefix": "v"},
+      "update": "# T3 Code (Nightly): use the app's update button",
       "changelog": "https://github.com/pingdotgg/t3code/releases/tag/v{version}",
       "watch": "delegate_task / orchestrator built-in instructions, provider model lists, t3.json schema, any agent personas or canDelegateTo support.",
-      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/"]
+      "affects": ["setup/routing.md", "templates/t3.example.json", "config/t3/", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-cli",
       "name": "Antigravity CLI (agy)",
       "role": "Google AI Pro: large-repo exploration, long context, heavy slices",
       "installed": {"cmd": ["agy", "--version"]},
-      "upstream": {"type": "json_url", "url": "https://antigravity.google/api/releases.json", "field": "latest.cli.version"},
+      "upstream": {"type": "brew_cask", "cask": "antigravity-cli"},
+      "update": "agy update",
       "changelog": "https://antigravity.google/docs/changelog/",
       "watch": "Model slugs and effort levels, GEMINI.md loading, plugin/skill support, MCP config location, AI Credit Overages defaults.",
-      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md"]
+      "affects": ["config/gemini/", "setup/gemini-workflow.md", "setup/gemini-pstack-models.md", "setup/sandbox.py"]
     },
     {
       "id": "antigravity-models",
       "name": "Antigravity models",
       "role": "Which Gemini models the subscription gets (waiting on Gemini 4 Neon)",
       "upstream": {"type": "json_url", "url": "https://antigravity.google/api/releases.json", "field": "latest.models.version"},
+      "update": "# nothing to install: run `agy models`, then `python3 scripts/workflow.py snapshot`",
       "changelog": "https://antigravity.google/docs/changelog/?tab=hub",
       "watch": "Is gemini-4-neon (or Carbon) now on the subscription? Run `agy models` and compare with state/agy-models.txt; update the routing and pstack model lines.",
       "affects": ["state/agy-models.txt", "setup/routing.md", "setup/gemini-pstack-models.md"]
     },
     {
       "id": "grok-build",
-      "name": "Grok Build (Cursor app)",
+      "name": "Grok Build",
       "role": "X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5)",
-      "installed": {"plist": "/Applications/Cursor.app"},
+      "installed": {"plist": ["/Applications/Grok Build.app", "/Applications/Cursor.app"]},
       "upstream": {"type": "json_url", "url": "https://cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable", "field": "version"},
-      "changelog": "https://cursor.com/changelog",
+      "update": "# Grok Build: menu Grok Build > Check for Updates (still Cursor.app on older installs)",
+      "changelog": "https://docs.grok.com/build/whats-new",
       "watch": "First-party model names (grok-4.7, composer-2.5), which models bill extra, rules/skills/MCP loading.",
-      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md"]
+      "affects": ["config/cursor/", "setup/cursor-workflow.mdc", "setup/routing.md", "setup/sandbox.py"]
     },
     {
       "id": "grok-cli",
-      "name": "Grok CLI",
-      "role": "Terminal Grok; reads Claude/Cursor rules via compat settings",
+      "name": "Grok Build CLI",
+      "role": "Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat",
       "installed": {"cmd": ["grok", "--version"]},
-      "upstream": {"type": "npm", "package": "@xai-official/grok"},
-      "changelog": "https://www.npmjs.com/package/@xai-official/grok?activeTab=versions",
-      "watch": "[compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
-      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml"]
+      "upstream": {"type": "text_url", "url": "https://x.ai/cli/unified/latest"},
+      "update": "curl -fsSL https://x.ai/cli/unified/install.sh | bash   # once on 2.x: grok update",
+      "changelog": "https://docs.grok.com/build/whats-new",
+      "watch": "2.x is the unified Grok Build CLI and replaces the old `agent` CLI (the installer may take over `agent`): [compat.claude]/[compat.cursor] keys, rules directories, model names, hooks. After updating, ~/.grok/CHANGELOG.md has the notes.",
+      "affects": ["config/grok/", "setup/grok-workflow.md", "setup/grok-config-additions.toml", "setup/sandbox.py"]
     },
     {
       "id": "grok-bot",
@@ -75,6 +82,7 @@
       "role": "Lid-closed ops only",
       "installed": {"plist": "/Applications/Grok Bot.app"},
       "upstream": {"type": "brew_cask", "cask": "grok-bot"},
+      "update": "# Grok Bot: use the app's own update check",
       "changelog": "https://formulae.brew.sh/cask/grok-bot",
       "watch": "Anything that changes what it can run while the lid is closed.",
       "affects": []
@@ -85,9 +93,10 @@
       "role": "Seatbelt sandbox for agent shells",
       "installed": {"cmd": ["srt", "--version"]},
       "upstream": {"type": "npm", "package": "@anthropic-ai/sandbox-runtime"},
+      "update": "npm i -g @anthropic-ai/sandbox-runtime@latest",
       "changelog": "https://github.com/anthropics/sandbox-runtime/releases",
       "watch": "allowWrite/denyWrite precedence, network allowlist format, credential hiding.",
-      "affects": ["config/srt-settings.json"]
+      "affects": ["config/srt-settings.json", "setup/sandbox.py"]
     },
     {
       "id": "pstack",
@@ -95,6 +104,7 @@
       "role": "Skills: poteto-mode, arenas, swarms, per-role models",
       "installed": {"claude_plugin": "pstack@cursor-plugins"},
       "upstream": {"type": "github_file", "repo": "cursor/plugins", "path": "pstack/plugin.json", "field": "version"},
+      "update": "claude plugin update pstack@cursor-plugins",
       "changelog": "https://github.com/cursor/plugins/commits/main/pstack",
       "watch": "Role names in the pstack model config, /setup-pstack behaviour (it overwrites ~/.cursor/rules/pstack-models.mdc), new harnesses.",
       "affects": ["config/claude/rules/pstack-models.md", "config/cursor/rules/pstack-models.mdc", "setup/gemini-pstack-models.md", "setup/codex-AGENTS.md"]
@@ -105,6 +115,7 @@
       "role": "Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs",
       "installed": {"claude_plugin": "mattpocock-skills@claude-plugins-official"},
       "upstream": {"type": "github_file", "repo": "mattpocock/skills", "path": ".claude-plugin/plugin.json", "field": "version"},
+      "update": "claude plugin update mattpocock-skills@claude-plugins-official",
       "changelog": "https://github.com/mattpocock/skills/blob/main/CHANGELOG.md",
       "watch": "Renamed or removed skills that CLAUDE.md names (/grill-with-docs, /to-spec, /to-tickets).",
       "affects": ["config/claude/CLAUDE.md"]
@@ -114,20 +125,578 @@
       "name": "Context7 MCP",
       "role": "Current library docs for every agent",
       "upstream": {"type": "npm", "package": "@upstash/context7-mcp"},
+      "update": "# hosted at mcp.context7.com: nothing to install",
       "changelog": "https://github.com/upstash/context7/releases",
       "watch": "Tool names (resolve-library-id, query-docs), auth header, remote URL.",
       "affects": ["config/claude/rules/context7.md", "config/codex/config.toml", "config/cursor/mcp.json", "config/gemini/mcp_config.json"]
+    },
+    {
+      "id": "models-anthropic",
+      "name": "Anthropic models",
+      "role": "New-model alert",
+      "upstream": {"type": "models_dev", "provider": "anthropic"},
+      "update": "# nothing to install: decide whether routing or pstack model lines should use it",
+      "changelog": "https://models.dev",
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
+      "affects": ["setup/routing.md", "config/claude/rules/pstack-models.md"]
+    },
+    {
+      "id": "models-openai",
+      "name": "OpenAI models",
+      "role": "New-model alert",
+      "upstream": {"type": "models_dev", "provider": "openai", "exclude": ["*-healthcare"]},
+      "update": "# nothing to install: decide whether routing or pstack model lines should use it",
+      "changelog": "https://models.dev",
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
+      "affects": ["setup/routing.md", "config/codex/"]
+    },
+    {
+      "id": "models-xai",
+      "name": "xAI models",
+      "role": "New-model alert",
+      "upstream": {"type": "models_dev", "provider": "xai"},
+      "update": "# nothing to install: decide whether routing or pstack model lines should use it",
+      "changelog": "https://models.dev",
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
+      "affects": ["setup/routing.md", "config/grok/"]
+    },
+    {
+      "id": "models-google",
+      "name": "Google models",
+      "role": "New-model alert",
+      "upstream": {"type": "models_dev", "provider": "google"},
+      "update": "# nothing to install: decide whether routing or pstack model lines should use it",
+      "changelog": "https://models.dev",
+      "watch": "Should any route or model role move to the new model? Is it on a subscription or billed extra?",
+      "affects": ["setup/routing.md", "setup/gemini-pstack-models.md"]
+    },
+    {
+      "id": "models-cursor",
+      "name": "Grok Build included models",
+      "role": "New-model alert",
+      "upstream": {"type": "regex_page", "url": "https://docs.grok.com/build/agents-window/models-and-pricing.md", "pattern": "\\b(?:Composer|Grok) \\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+| (?:[A-Z][A-Za-z]*|\\d+[kKmM]\\b))*", "exclude": ["*Fast"]},
+      "update": "# nothing to install: check the model picker in Grok Build",
+      "changelog": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "watch": "Which models draw from the included pool, and which bill extra.",
+      "affects": ["setup/routing.md", "setup/cursor-workflow.mdc"]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "role": "Version control",
+      "installed": {"brew": "git"},
+      "upstream": {"type": "brew_formula", "formula": "git"},
+      "update": "brew upgrade git",
+      "changelog": "https://formulae.brew.sh/formula/git",
+      "affects": []
+    },
+    {
+      "id": "git-lfs",
+      "name": "Git LFS",
+      "role": "Large files in git",
+      "installed": {"brew": "git-lfs"},
+      "upstream": {"type": "brew_formula", "formula": "git-lfs"},
+      "update": "brew upgrade git-lfs",
+      "changelog": "https://formulae.brew.sh/formula/git-lfs",
+      "affects": []
+    },
+    {
+      "id": "gh",
+      "name": "GitHub CLI",
+      "role": "Issues and pull requests",
+      "installed": {"brew": "gh"},
+      "upstream": {"type": "brew_formula", "formula": "gh"},
+      "update": "brew upgrade gh",
+      "changelog": "https://formulae.brew.sh/formula/gh",
+      "affects": []
+    },
+    {
+      "id": "jq",
+      "name": "jq",
+      "role": "JSON in scripts and hooks",
+      "installed": {"brew": "jq"},
+      "upstream": {"type": "brew_formula", "formula": "jq"},
+      "update": "brew upgrade jq",
+      "changelog": "https://formulae.brew.sh/formula/jq",
+      "affects": []
+    },
+    {
+      "id": "ripgrep",
+      "name": "ripgrep",
+      "role": "Code search",
+      "installed": {"brew": "ripgrep"},
+      "upstream": {"type": "brew_formula", "formula": "ripgrep"},
+      "update": "brew upgrade ripgrep",
+      "changelog": "https://formulae.brew.sh/formula/ripgrep",
+      "affects": []
+    },
+    {
+      "id": "fd",
+      "name": "fd",
+      "role": "File search",
+      "installed": {"brew": "fd"},
+      "upstream": {"type": "brew_formula", "formula": "fd"},
+      "update": "brew upgrade fd",
+      "changelog": "https://formulae.brew.sh/formula/fd",
+      "affects": []
+    },
+    {
+      "id": "neovim",
+      "name": "Neovim",
+      "role": "Editor",
+      "installed": {"brew": "neovim"},
+      "upstream": {"type": "brew_formula", "formula": "neovim"},
+      "update": "brew upgrade neovim",
+      "changelog": "https://formulae.brew.sh/formula/neovim",
+      "affects": []
+    },
+    {
+      "id": "lazygit",
+      "name": "lazygit",
+      "role": "Git TUI",
+      "installed": {"brew": "lazygit"},
+      "upstream": {"type": "brew_formula", "formula": "lazygit"},
+      "update": "brew upgrade lazygit",
+      "changelog": "https://formulae.brew.sh/formula/lazygit",
+      "affects": []
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "role": "JavaScript packages",
+      "installed": {"brew": "pnpm"},
+      "upstream": {"type": "brew_formula", "formula": "pnpm"},
+      "update": "brew upgrade pnpm",
+      "changelog": "https://formulae.brew.sh/formula/pnpm",
+      "affects": []
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn",
+      "role": "JavaScript packages",
+      "installed": {"brew": "yarn"},
+      "upstream": {"type": "brew_formula", "formula": "yarn"},
+      "update": "brew upgrade yarn",
+      "changelog": "https://formulae.brew.sh/formula/yarn",
+      "affects": []
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "role": "Python packages and uvx",
+      "installed": {"brew": "uv"},
+      "upstream": {"type": "brew_formula", "formula": "uv"},
+      "update": "brew upgrade uv",
+      "changelog": "https://formulae.brew.sh/formula/uv",
+      "affects": []
+    },
+    {
+      "id": "python3",
+      "name": "Python 3.13 (Homebrew)",
+      "role": "Python",
+      "installed": {"brew": "python@3.13"},
+      "upstream": {"type": "brew_formula", "formula": "python@3.13"},
+      "update": "brew upgrade python@3.13",
+      "changelog": "https://formulae.brew.sh/formula/python@3.13",
+      "affects": []
+    },
+    {
+      "id": "pyenv",
+      "name": "pyenv",
+      "role": "Python versions",
+      "installed": {"brew": "pyenv"},
+      "upstream": {"type": "brew_formula", "formula": "pyenv"},
+      "update": "brew upgrade pyenv",
+      "changelog": "https://formulae.brew.sh/formula/pyenv",
+      "affects": []
+    },
+    {
+      "id": "maven",
+      "name": "Maven",
+      "role": "Java builds",
+      "installed": {"brew": "maven"},
+      "upstream": {"type": "brew_formula", "formula": "maven"},
+      "update": "brew upgrade maven",
+      "changelog": "https://formulae.brew.sh/formula/maven",
+      "affects": []
+    },
+    {
+      "id": "graphviz",
+      "name": "Graphviz",
+      "role": "Diagrams",
+      "installed": {"brew": "graphviz"},
+      "upstream": {"type": "brew_formula", "formula": "graphviz"},
+      "update": "brew upgrade graphviz",
+      "changelog": "https://formulae.brew.sh/formula/graphviz",
+      "affects": []
+    },
+    {
+      "id": "pandoc",
+      "name": "Pandoc",
+      "role": "Document conversion",
+      "installed": {"brew": "pandoc"},
+      "upstream": {"type": "brew_formula", "formula": "pandoc"},
+      "update": "brew upgrade pandoc",
+      "changelog": "https://formulae.brew.sh/formula/pandoc",
+      "affects": []
+    },
+    {
+      "id": "azure-cli",
+      "name": "Azure CLI",
+      "role": "Azure",
+      "installed": {"brew": "azure-cli"},
+      "upstream": {"type": "github_release", "repo": "Azure/azure-cli", "tag_prefix": "azure-cli-"},
+      "update": "brew upgrade azure-cli",
+      "changelog": "https://github.com/Azure/azure-cli/releases",
+      "affects": []
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "role": "Shell",
+      "installed": {"cmd": ["pwsh", "--version"]},
+      "upstream": {"type": "github_release", "repo": "PowerShell/PowerShell", "tag_prefix": "v"},
+      "update": "curl -fLO https://github.com/PowerShell/PowerShell/releases/download/v{version}/powershell-{version}-osx-arm64.pkg && sudo installer -pkg powershell-{version}-osx-arm64.pkg -target /",
+      "changelog": "https://github.com/PowerShell/PowerShell/releases",
+      "affects": []
+    },
+    {
+      "id": "brew",
+      "name": "Homebrew",
+      "role": "Package manager",
+      "installed": {"cmd": ["brew", "--version"]},
+      "upstream": {"type": "github_release", "repo": "Homebrew/brew"},
+      "update": "brew update",
+      "changelog": "https://github.com/Homebrew/brew/releases",
+      "affects": []
+    },
+    {
+      "id": "node",
+      "name": "Node.js 22 (nvm)",
+      "role": "JavaScript runtime in use",
+      "installed": {"cmd": ["node", "--version"]},
+      "upstream": {"type": "brew_formula", "formula": "node@22"},
+      "update": "nvm install 22 --reinstall-packages-from=current",
+      "changelog": "https://nodejs.org/en/blog",
+      "affects": []
+    },
+    {
+      "id": "node-brew",
+      "name": "Node.js (Homebrew)",
+      "role": "Current Node line",
+      "installed": {"brew": "node"},
+      "upstream": {"type": "brew_formula", "formula": "node"},
+      "update": "brew upgrade node",
+      "changelog": "https://nodejs.org/en/blog",
+      "affects": []
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "role": "JavaScript packages",
+      "installed": {"cmd": ["npm", "--version"]},
+      "upstream": {"type": "npm", "package": "npm"},
+      "update": "nvm install 22 --reinstall-packages-from=current; npm i -g npm@{version}",
+      "changelog": "https://github.com/npm/cli/releases",
+      "affects": []
+    },
+    {
+      "id": "corepack",
+      "name": "Corepack",
+      "role": "Package manager shims",
+      "installed": {"cmd": ["corepack", "--version"]},
+      "upstream": {"type": "npm", "package": "corepack"},
+      "update": "nvm install 22 --reinstall-packages-from=current; npm i -g corepack@{version}",
+      "changelog": "https://github.com/nodejs/corepack/releases",
+      "affects": []
+    },
+    {
+      "id": "markdownlint-cli",
+      "name": "markdownlint-cli",
+      "role": "Markdown lint",
+      "installed": {"cmd": ["markdownlint", "--version"]},
+      "upstream": {"type": "npm", "package": "markdownlint-cli"},
+      "update": "npm i -g markdownlint-cli@latest",
+      "changelog": "https://github.com/igorshubovych/markdownlint-cli/releases",
+      "affects": []
+    },
+    {
+      "id": "ctx7",
+      "name": "ctx7",
+      "role": "Context7 CLI",
+      "installed": {"cmd": ["ctx7", "--version"]},
+      "upstream": {"type": "npm", "package": "ctx7"},
+      "update": "npm i -g ctx7@latest",
+      "changelog": "https://github.com/upstash/context7/releases",
+      "affects": []
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "role": "Agent",
+      "installed": {"cmd": ["openclaw", "--version"]},
+      "upstream": {"type": "npm", "package": "openclaw"},
+      "update": "nvm install 24 --reinstall-packages-from=current; npm i -g openclaw@{version}   # needs Node 24.16+, not the 22 line",
+      "changelog": "https://github.com/openclaw/openclaw/releases",
+      "affects": []
+    },
+    {
+      "id": "rust",
+      "name": "Rust toolchain",
+      "role": "rustc and cargo",
+      "installed": {"cmd": ["cargo", "--version"]},
+      "upstream": {"type": "github_release", "repo": "rust-lang/rust"},
+      "update": "rustup update",
+      "changelog": "https://github.com/rust-lang/rust/releases",
+      "affects": []
+    },
+    {
+      "id": "rustup",
+      "name": "rustup",
+      "role": "Rust toolchain manager",
+      "installed": {"cmd": ["rustup", "--version"]},
+      "upstream": {"type": "brew_formula", "formula": "rustup"},
+      "update": "rustup self update",
+      "changelog": "https://github.com/rust-lang/rustup/blob/main/CHANGELOG.md",
+      "affects": []
+    },
+    {
+      "id": "cargo-deny",
+      "name": "cargo-deny",
+      "role": "Dependency audit",
+      "installed": {"cmd": ["cargo-deny", "--version"]},
+      "upstream": {"type": "github_release", "repo": "EmbarkStudios/cargo-deny"},
+      "update": "cargo install cargo-deny --locked",
+      "changelog": "https://github.com/EmbarkStudios/cargo-deny/releases",
+      "affects": []
+    },
+    {
+      "id": "cargo-tarpaulin",
+      "name": "cargo-tarpaulin",
+      "role": "Rust coverage",
+      "installed": {"cmd": ["cargo-tarpaulin", "--version"]},
+      "upstream": {"type": "github_release", "repo": "xd009642/tarpaulin"},
+      "update": "cargo install cargo-tarpaulin --locked",
+      "changelog": "https://github.com/xd009642/tarpaulin/releases",
+      "affects": []
+    },
+    {
+      "id": "rojo",
+      "name": "Rojo",
+      "role": "Roblox sync",
+      "installed": {"cmd": ["rojo", "--version"]},
+      "upstream": {"type": "github_release", "repo": "rojo-rbx/rojo", "tag_prefix": "v"},
+      "update": "cargo install rojo --locked",
+      "changelog": "https://github.com/rojo-rbx/rojo/releases",
+      "affects": []
+    },
+    {
+      "id": "google-agents-cli",
+      "name": "Google Agents CLI",
+      "role": "ADK agent projects",
+      "installed": {"cmd": ["agents-cli", "--version"]},
+      "upstream": {"type": "pypi", "package": "google-agents-cli"},
+      "update": "uv tool upgrade google-agents-cli",
+      "changelog": "https://github.com/google/agents-cli/releases",
+      "affects": []
+    },
+    {
+      "id": "macOS",
+      "name": "macOS",
+      "role": "Operating system",
+      "installed": {"cmd": ["sw_vers", "-productVersion"]},
+      "upstream": {"type": "json_url", "url": "https://endoflife.date/api/v1/products/macos/", "field": "result.releases.0.latest.name"},
+      "update": "# System Settings > General > Software Update",
+      "changelog": "https://support.apple.com/en-us/100100",
+      "affects": []
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude desktop",
+      "role": "Desktop app",
+      "installed": {"plist": "/Applications/Claude.app"},
+      "upstream": {"type": "brew_cask", "cask": "claude"},
+      "update": "# Claude: menu Claude > Check for Updates",
+      "changelog": "https://support.claude.com/en/articles/12138966-release-notes",
+      "affects": []
+    },
+    {
+      "id": "docker-desktop",
+      "name": "Docker Desktop",
+      "role": "Containers",
+      "installed": {"plist": "/Applications/Docker.app"},
+      "upstream": {"type": "brew_cask", "cask": "docker-desktop"},
+      "update": "docker desktop update",
+      "changelog": "https://docs.docker.com/desktop/release-notes/",
+      "affects": []
+    },
+    {
+      "id": "kitty",
+      "name": "kitty",
+      "role": "Terminal",
+      "installed": {"plist": "/Applications/kitty.app"},
+      "upstream": {"type": "brew_cask", "cask": "kitty"},
+      "update": "# kitty: install the new dmg from https://sw.kovidgoyal.net/kitty/binary/",
+      "changelog": "https://sw.kovidgoyal.net/kitty/changelog/",
+      "affects": []
+    },
+    {
+      "id": "github-desktop",
+      "name": "GitHub Desktop",
+      "role": "Git GUI",
+      "installed": {"plist": "/Applications/GitHub Desktop.app"},
+      "upstream": {"type": "brew_cask", "cask": "github", "cut": "-"},
+      "update": "# GitHub Desktop: menu > Check for Updates",
+      "changelog": "https://desktop.github.com/release-notes/",
+      "affects": []
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "role": "API client",
+      "installed": {"plist": "/Applications/Postman.app"},
+      "upstream": {"type": "brew_cask", "cask": "postman"},
+      "update": "# Postman: Settings > Update",
+      "changelog": "https://www.postman.com/release-notes/postman-app/",
+      "affects": []
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "role": "Local models",
+      "installed": {"plist": "/Applications/Ollama.app"},
+      "upstream": {"type": "brew_cask", "cask": "ollama-app"},
+      "update": "# Ollama: menu bar icon > Restart to update",
+      "changelog": "https://github.com/ollama/ollama/releases",
+      "affects": []
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "role": "Notes",
+      "installed": {"plist": "/Applications/Obsidian.app"},
+      "upstream": {"type": "brew_cask", "cask": "obsidian"},
+      "update": "# Obsidian: Settings > General > Check for updates",
+      "changelog": "https://obsidian.md/changelog/",
+      "affects": []
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "role": "Browser for agents and testing",
+      "installed": {"plist": "/Applications/Google Chrome.app"},
+      "upstream": {"type": "brew_cask", "cask": "google-chrome"},
+      "update": "# Chrome: menu > Help > About Google Chrome",
+      "changelog": "https://chromereleases.googleblog.com/",
+      "affects": []
+    },
+    {
+      "id": "origin-apps",
+      "name": "origin-apps plugin",
+      "role": "Claude Code plugin",
+      "installed": {"claude_plugin_date": "origin-apps@cursor-plugins"},
+      "upstream": {"type": "github_commit", "repo": "cursor/plugins", "path": "origin-apps"},
+      "update": "claude plugin marketplace update cursor-plugins && claude plugin uninstall origin-apps@cursor-plugins && claude plugin install origin-apps@cursor-plugins",
+      "changelog": "https://github.com/cursor/plugins/commits/HEAD/origin-apps",
+      "affects": ["config/claude/settings.json"]
+    },
+    {
+      "id": "lua-lsp",
+      "name": "lua-lsp plugin",
+      "role": "Claude Code plugin",
+      "installed": {"claude_plugin_date": "lua-lsp@claude-plugins-official"},
+      "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/lua-lsp"},
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall lua-lsp@claude-plugins-official && claude plugin install lua-lsp@claude-plugins-official",
+      "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/lua-lsp",
+      "affects": ["config/claude/settings.json"]
+    },
+    {
+      "id": "swift-lsp",
+      "name": "swift-lsp plugin",
+      "role": "Claude Code plugin",
+      "installed": {"claude_plugin_date": "swift-lsp@claude-plugins-official"},
+      "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/swift-lsp"},
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall swift-lsp@claude-plugins-official && claude plugin install swift-lsp@claude-plugins-official",
+      "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/swift-lsp",
+      "affects": ["config/claude/settings.json"]
+    },
+    {
+      "id": "typescript-lsp",
+      "name": "typescript-lsp plugin",
+      "role": "Claude Code plugin",
+      "installed": {"claude_plugin_date": "typescript-lsp@claude-plugins-official"},
+      "upstream": {"type": "github_commit", "repo": "anthropics/claude-plugins-official", "path": "plugins/typescript-lsp"},
+      "update": "claude plugin marketplace update claude-plugins-official && claude plugin uninstall typescript-lsp@claude-plugins-official && claude plugin install typescript-lsp@claude-plugins-official",
+      "changelog": "https://github.com/anthropics/claude-plugins-official/commits/HEAD/plugins/typescript-lsp",
+      "affects": ["config/claude/settings.json"]
+    },
+    {
+      "id": "find-skills",
+      "name": "find-skills skill",
+      "role": "Skill from vercel-labs/skills",
+      "installed": {"skills_date": "vercel-labs/skills"},
+      "upstream": {"type": "github_commit", "repo": "vercel-labs/skills", "path": "skills/find-skills"},
+      "update": "npx skills update -g",
+      "changelog": "https://github.com/vercel-labs/skills/commits/HEAD/skills/find-skills",
+      "affects": []
+    },
+    {
+      "id": "agents-cli-skills",
+      "name": "Google Agents CLI skills",
+      "role": "Skills from google/agents-cli",
+      "installed": {"skills_date": "google/agents-cli"},
+      "upstream": {"type": "github_commit", "repo": "google/agents-cli", "path": "skills"},
+      "update": "npx skills update -g",
+      "changelog": "https://github.com/google/agents-cli/commits/HEAD/skills",
+      "affects": []
+    },
+    {
+      "id": "antigravity-sdk-plugin",
+      "name": "google-antigravity-sdk plugin",
+      "role": "Gemini plugin",
+      "installed": {"mtime": "~/.gemini/config/plugins/google-antigravity-sdk/plugin.json"},
+      "upstream": {"type": "github_commit", "repo": "google-antigravity/antigravity-sdk-python", "path": "skills/google-antigravity-sdk"},
+      "update": "# reinstall the plugin in ~/.gemini/config/plugins from the repo",
+      "changelog": "https://github.com/google-antigravity/antigravity-sdk-python/commits/HEAD/skills/google-antigravity-sdk",
+      "affects": []
+    },
+    {
+      "id": "mcp-remote",
+      "name": "mcp-remote",
+      "role": "MCP bridge (Linear)",
+      "upstream": {"type": "npm", "package": "mcp-remote"},
+      "update": "npx -y mcp-remote@latest   # refreshes the npx cache; then restart Grok Build",
+      "changelog": "https://www.npmjs.com/package/mcp-remote?activeTab=versions",
+      "affects": ["config/cursor/mcp.json"]
+    },
+    {
+      "id": "mcpdoc",
+      "name": "mcpdoc",
+      "role": "MCP server for ADK docs",
+      "upstream": {"type": "pypi", "package": "mcpdoc"},
+      "update": "uvx mcpdoc@latest --help   # refreshes the uvx cache; then restart the agent",
+      "changelog": "https://github.com/langchain-ai/mcpdoc/releases",
+      "affects": ["config/cursor/mcp.json", "config/codex/config.toml", "config/gemini/mcp_config.json"]
+    },
+    {
+      "id": "conda",
+      "name": "conda (Miniconda)",
+      "role": "Default python3 environment",
+      "installed": {"conda": "conda"},
+      "upstream": {"type": "json_url", "url": "https://api.anaconda.org/package/anaconda/conda", "field": "latest_version"},
+      "update": "conda update -n base conda",
+      "changelog": "https://github.com/conda/conda/blob/main/CHANGELOG.md",
+      "affects": []
+    },
+    {
+      "id": "conda-python",
+      "name": "Python 3.13 (conda base)",
+      "role": "Default python3",
+      "installed": {"conda": "python"},
+      "upstream": {"type": "brew_formula", "formula": "python@3.13"},
+      "update": "conda update -n base python",
+      "changelog": "https://docs.python.org/3.13/whatsnew/changelog.html",
+      "affects": []
     }
-  ],
-  "supporting": [
-    {"id": "macOS", "installed": {"cmd": ["sw_vers", "-productVersion"]}},
-    {"id": "node", "installed": {"cmd": ["node", "--version"]}},
-    {"id": "npm", "installed": {"cmd": ["npm", "--version"]}},
-    {"id": "python3", "installed": {"cmd": ["python3", "--version"]}},
-    {"id": "uv", "installed": {"cmd": ["uv", "--version"]}},
-    {"id": "git", "installed": {"cmd": ["git", "--version"]}},
-    {"id": "gh", "installed": {"cmd": ["gh", "--version"]}},
-    {"id": "cargo", "installed": {"cmd": ["cargo", "--version"]}},
-    {"id": "brew", "installed": {"cmd": ["brew", "--version"]}}
   ]
 }

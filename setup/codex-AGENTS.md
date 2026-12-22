@@ -21,7 +21,7 @@
 - Never force-push main, master or develop, and never merge a PR unless I ask.
 
 ## pstack
-- Don't run `/setup-pstack` here: outside Claude Code it overwrites the Cursor (Grok Build) model file. The "pstack model configuration" below is this tool's pstack-models rule.
+- Don't run `/setup-pstack` here: outside Claude Code it overwrites the Grok Build model file. The "pstack model configuration" below is this tool's pstack-models rule.
 
 ## Your role: Codex on ChatGPT Plus
 - You are the verifier and specialist: cold-read spec checks, high-risk PR review, hard bugs and migrations, UI polish. Claude Code does most feature building; Antigravity takes overflow.

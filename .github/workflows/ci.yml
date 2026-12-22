@@ -16,3 +16,5 @@ jobs:
         run: python3 scripts/workflow.py scan
       - name: Unit tests
         run: python3 -m unittest discover -s tests
+      - name: Hook tests
+        run: python3 config/claude/hooks/tests/test_hooks.py

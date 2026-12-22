@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Usage: claude-type [TEXT | --file FILE | -]
+# Types TEXT into whatever has keyboard focus, as real keystrokes, after a countdown. Use it for
+# slash commands such as /goal: Claude's message box runs a typed command, but treats pasted text
+# as plain text. It never presses Return, so nothing is sent until you press it yourself.
+#
+# Env: TYPE_TEXT_DELAY (seconds before typing, default 3), TYPE_TEXT_DRY_RUN=1 (print, don't type).
+# macOS only. The first run asks you to give the app running this script Accessibility access.
+set -euo pipefail
+
+if (($# == 0)) || [[ $1 == - ]]; then
+  text=$(cat)
+elif [[ $1 == --file ]]; then
+  text=$(cat "${2:?--file needs a path}")
+else
+  text=$1
+fi
+text=${text%$'\n'}
+
+if [[ -z $text ]]; then
+  echo "type-text: nothing to type" >&2
+  exit 2
+fi
+if [[ $text == *$'\n'* ]]; then
+  echo "type-text: text has a line break, which would press Return and send it early" >&2
+  exit 2
+fi
+if LC_ALL=C grep -q '[^ -~]' <<<"$text"; then
+  echo "type-text: warning, non-ASCII characters may come out wrong on some keyboard layouts" >&2
+fi
+
+if [[ ${TYPE_TEXT_DRY_RUN:-} == 1 ]]; then
+  printf '%s\n' "$text"
+  exit 0
+fi
+
+delay=${TYPE_TEXT_DELAY:-3}
+echo "Click into the message box now. Typing ${#text} characters in ${delay}s. Press Return yourself when it finishes." >&2
+sleep "$delay"
+osascript - "$text" "$(dirname "$0")" <<'APPLESCRIPT'
+on run argv
+  set t to item 1 of argv
+  set n to length of t
+  set chunkSize to 40
+  tell application "System Events"
+    set i to 1
+    repeat while i is less than or equal to n
+      set j to i + chunkSize - 1
+      if j > n then set j to n
+      keystroke (text i thru j of t)
+      delay 0.03
+      set i to j + 1
+    end repeat
+  end tell
+end run
+APPLESCRIPT
+echo "Done. Check the text, then press Return." >&2

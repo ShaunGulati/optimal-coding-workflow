@@ -1,4 +1,5 @@
 [cli]
+channel = "unified"
 installer = "internal"
 
 [marketplace]
@@ -14,7 +15,7 @@ max_thoughts_width = 120
 fork_secondary_model = "grok-4.6"
 yolo = false
 compact_mode = false
-permission_mode = "ask"
+permission_mode = "auto"
 
 [privacy]
 privacy_banner_acked = "2026-10-09T15:43:17Z"
@@ -33,3 +34,18 @@ enabled = [
     "pstack",
     "mattpocock-skills",
 ]
+
+[cli.channels.unified]
+binary = "agent-host"
+sources = [
+    { url = "https://x.ai/cli/unified", auth = "anonymous" },
+    { url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified", auth = "anonymous" },
+]
+
+# >>> sandbox-policy rules >>>
+[sandbox]
+profile = "shared"
+
+[permission]
+ask = ["Bash(rm -r *)", "Bash(rm -R *)", "Bash(rm -rf *)", "Bash(rm -fr *)", "Bash(rm --recursive *)", "Bash(find * -delete*)", "Bash(sudo *)", "Bash(diskutil *)", "Bash(dd *)", "Bash(security *)", "Bash(git push --force*)", "Bash(git push * --force*)", "Bash(git push -f *)", "Bash(git push * -f)", "Bash(git push * -f *)", "Bash(git push --delete *)", "Bash(git push * --delete*)", "Bash(git push --mirror*)", "Bash(git push * --mirror*)", "Bash(git reset --hard*)", "Bash(git clean *)", "Bash(git checkout -- *)", "Bash(git checkout .)", "Bash(git restore .)", "Bash(git branch -D *)", "Bash(git stash drop*)", "Bash(git stash clear)", "Bash(git filter-branch *)", "Bash(git filter-repo *)", "Bash(gh pr merge*)", "Bash(gh repo delete*)", "Bash(gh repo create*)", "Bash(gh repo edit*)", "Bash(gh release *)", "Bash(gh gist *)", "Bash(gh secret *)", "Bash(gh ssh-key *)", "Bash(gh gpg-key *)", "Bash(gh auth token*)", "Bash(gh auth login*)", "Bash(gh auth logout*)", "Bash(gh auth refresh*)", "Bash(gh auth switch*)", "Bash(gh api *-X*)", "Bash(gh api *--method*)", "Bash(npm publish*)", "Bash(pnpm publish*)", "Bash(cargo publish*)", "Bash(twine upload*)", "Bash(docker system prune*)", "Bash(kubectl delete *)", "Bash(terraform apply*)", "Bash(terraform destroy*)", "Bash(sh setup/install.sh)", "Bash(sh setup/apply-routing.sh)", "Bash(brew install *)", "Bash(brew upgrade *)", "Bash(npm install -g *)", "Bash(npm i -g *)"]
+# <<< sandbox-policy rules <<<

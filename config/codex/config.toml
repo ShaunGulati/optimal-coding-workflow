@@ -1,3 +1,9 @@
+# >>> sandbox-policy keys >>>
+default_permissions = "shared"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+# <<< sandbox-policy keys <<<
+
 notify = [
     "~/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
     "turn-ended",
@@ -131,3 +137,39 @@ url = "https://mcp.context7.com/mcp"
 
 [mcp_servers.context7.http_headers]
 Authorization = "<redacted>"
+
+# >>> sandbox-policy profile >>>
+[permissions.shared]
+extends = ":workspace"
+
+[permissions.shared.filesystem]
+"~/.ssh" = "deny"
+"~/.aws" = "deny"
+"~/.gnupg" = "deny"
+"~/.config/gh" = "deny"
+"~/.azure" = "deny"
+"~/.config/gcloud" = "deny"
+"~/.kube" = "deny"
+"~/.t3/userdata/secrets" = "deny"
+"~/.netrc" = "deny"
+"~/.docker/config.json" = "deny"
+"~/.codex/auth.json" = "deny"
+"~/.grok/auth.json" = "deny"
+"~/.gemini/oauth_creds.json" = "deny"
+"~/.openclaw" = "deny"
+"~/Documents" = "deny"
+"~/Downloads" = "deny"
+"~/Pictures" = "deny"
+"~/Movies" = "deny"
+"~/Music" = "deny"
+"~/Library/Messages" = "deny"
+"~/Library/Mail" = "deny"
+"~/Library/Safari" = "deny"
+"~/Library/Cookies" = "deny"
+"~/Library/Mobile Documents" = "deny"
+"~/Library/Application Support/Google" = "deny"
+"~/Library/Application Support/Firefox" = "deny"
+
+[permissions.shared.network]
+enabled = false
+# <<< sandbox-policy profile <<<
