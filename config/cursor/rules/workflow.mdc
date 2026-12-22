@@ -30,7 +30,15 @@ In T3 Code the thread I start in is the lead. Delegate the work below with `dele
 - Do it yourself only when I say so in the request ("do it yourself", "no delegation"), or when `delegate_task` isn't available (a plain CLI session). Then name the model the table would have used.
 - Tell me in one line which provider/model you delegated to, with the child thread's link.
 
-- Live web and X research, new releases, recent workarounds: `cursor` / `grok-4.7`. Send only the question, no repo dump, and check the URLs it returns before acting on them.
+Check usage first:
+- Before starting a task and before each `delegate_task`, run `~/.local/bin/agent-usage --need small|medium|large` (small: quick read or triage; medium: one slice or a review; large: heavy implementation, long exploration, many files).
+- If the provider you would pick is `low`, take the next provider in that line that is `ok`; if none is, the `ok` provider with the most remaining that suits the job (`antigravity` / `gemini-helium`, `claudeAgent` / `claude-sonnet-5-6`, `codex` / `gpt-6-luna`; a review still goes to another family). Say which and why in one line.
+- Exit 1 with a table means no provider is known to have room, not that the command failed. Never pick a `low` provider then: use an `unknown` or `stale` one, and if all are `low`, stop and tell me.
+- If usage is `unknown`, `stale` or the command fails, follow the line as written and say usage was unreadable.
+- If your own provider is `low`, delegate implementation and tell me.
+- The percentages are of each window, so this is a rough guard, not a token forecast.
+
+- Live web and X research, new releases, recent workarounds: `cursor` / `grok-4.7`. Send only the question, no repo dump, and check the URLs it returns before acting on them. When Grok Build is `low`, use `antigravity` / `gemini-helium`.
 - Large-repo exploration, long logs or docs (over ~100K tokens), extended debugging, heavy implementation slices: `antigravity` / `gemini-4-neon`, medium effort, high if stuck. Never xhigh.
 - Quick reads, file summaries, triage: `claudeAgent` / `claude-haiku-5-5` (under 100K tokens) or `antigravity` / `gemini-4-hydrogen` at low effort.
 - Feature slices once the spec is settled: `claudeAgent` / `claude-sonnet-5-6`, or `antigravity` / `gemini-4-neon` (medium) when Claude's 5-hour limit is low.
@@ -43,7 +51,8 @@ Delegation rules:
 - Each brief stands alone, because the child can't see this thread: the goal, exact file paths, constraints, and the proof or output format you need back.
 - Never use fast mode. On every `delegate_task` whose model has the option, pass `fastMode: false` (`grok-4.7` and `composer-2.5` default to true); for `codex` also pass `serviceTier: "default"`.
 - Parallel edits get `isolation:"worktree"`. Read-only research and reviews use the shared checkout.
-- On `cursor` (Grok Build) use only `grok-4.7` and `composer-2.5`: its Claude, GPT and Gemini models bill extra credit. Always name the model, never `default`.
+- Grok Build is the product; `cursor` is only its T3 provider id. Use only `grok-4.7` and `composer-2.5` there: its Claude, GPT and Gemini models bill extra credit. Always name the model, never `default`.
+- On every `grok-4.7` delegation pass `contextWindow: "256k"` (the 500k default drains the weekly pool faster) along with `fastMode: false`. Grok Build's included models share one weekly pool; past it, usage bills from prepaid credit.
 - Gemini 4 Carbon is only reachable through `cursor`, which bills extra: don't use it.
 - `gemini-4-neon` may be missing from Antigravity for a while (a known account issue). If a Neon delegation is rejected, use `antigravity` / `gemini-helium` for it and say so once.
 - When Claude's 5-hour limit is reached, move implementation to `antigravity` / `gemini-4-neon` (medium), then `cursor` / `composer-2.5`.
