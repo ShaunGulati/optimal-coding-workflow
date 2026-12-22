@@ -31,7 +31,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | Matt Pocock skills | Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs | 1.3.1 | 1.3.2 | update available |
 | Context7 MCP | Current library docs for every agent | - | 4.9.15 |  |
 
-Supporting: brew 7.0.12, cargo 1.98.0, gh -, git 2.47.1, macOS 27.2.1, node 22.18.0, npm 10.9.3, python3 3.13.11, uv 0.10.7
+Supporting: brew 7.0.12, cargo 1.98.0, gh 2.78.0, git 2.47.1, macOS 27.2.1, node 22.18.0, npm 10.9.3, python3 3.13.11, uv 0.10.7
 
 _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-updates` workflow._
 <!-- stack:end -->
