@@ -1,3 +1,7 @@
+# Agents working on this repository
+
+The shared rules below are duplicated in [setup/codex-AGENTS.md](setup/codex-AGENTS.md), [setup/gemini-workflow.md](setup/gemini-workflow.md), [setup/grok-workflow.md](setup/grok-workflow.md), and [setup/cursor-workflow.mdc](setup/cursor-workflow.mdc) (sections **How work flows**, **Code and docs**, and **Git**). Keep them identical; do not let them drift. [setup/routing.md](setup/routing.md) must match the **Routing** section in the installed agent configs under `config/`; compare and sync before you finish. [config/claude/CLAUDE.md](config/claude/CLAUDE.md) intentionally differs on the 150K-token and Codex-review lines but must not contradict the rules below.
+
 # Coding workflow (shared by Claude Code, Codex, Antigravity and Grok)
 
 ## How work flows
@@ -19,6 +23,3 @@
 - Branch for any non-trivial change. Small atomic commits, imperative subject lines.
 - Check `git status` and `git diff` before committing.
 - Never force-push main, master or develop, and never merge a PR unless I ask.
-
-## pstack
-- Don't run `/setup-pstack` here: outside Claude Code it overwrites the Cursor (Grok Build) model file. The "pstack model configuration" below is this tool's pstack-models rule.
