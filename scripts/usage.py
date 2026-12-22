@@ -71,7 +71,7 @@ def age_of(checked, now):
 
 
 def report(provider, home, need, now):
-    """Return (row, exit status): 0 ok, 1 low, 2 unknown."""
+    """Return (row, exit status): 0 ok, 1 low, 2 unknown or stale."""
     name, windows, checked = read_provider(home / "caches" / f"{provider}.json", now)
     head = f"{provider:<12} {name:<12}"
     if not windows:

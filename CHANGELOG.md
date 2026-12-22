@@ -4,7 +4,7 @@ What changed in the workflow and why. Tool version bumps live in `state/` and in
 
 ## 2026-12-21: Claude runs its own commands
 
-- **Sandbox off for Claude Code.** `setup/unlock-claude.py` turns off the Bash sandbox and replaces the "Sandbox" section of `~/.claude/CLAUDE.md`, so Claude runs git, `gh` and scripts itself. The permission deny rules stay. Run it yourself; `--undo` reverses it. Auto mode's review is now the main check, so add deny rules as things bother you.
+- **Sandbox off for Claude Code.** `setup/unlock-claude.py` turns off the Bash sandbox and replaces the "Sandbox" section of `~/.claude/CLAUDE.md`, so Claude runs git, `gh` and scripts itself. The permission deny rules stay. Run it yourself; `--undo` reverts only what it changed, so rules added later stay. Auto mode's review is now the main check, so add deny rules as things bother you.
 - **Gemini 4 Neon** needs a paid Google AI Pro plan or an eligible device trial ([models](https://antigravity.google/docs/models)); standard trials don't list it. Gemini CLI no longer serves AI Pro accounts.
 - **T3 Code and Grok 4.7:** T3 has no setting for per-model default options that we found. The picker remembers the last choice per model, so pick 256k with Fast off once.
 
