@@ -6,6 +6,7 @@
   check     ask each tool's release feed for its latest version; with --github, open or
             update one issue per tool that moved; with --write, save state/upstream.json
   status    installed vs latest-seen table
+  updates   print how to update each outdated tool (runs nothing)
   scan      fail if anything in the repo looks like a secret or your git email
 
 Stdlib only, so it runs the same on the Mac and on a GitHub runner.
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
+import functools
 import json
 import os
 import plistlib
@@ -23,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -32,6 +35,7 @@ SNAPSHOT_FILE = ROOT / "snapshot.json"
 UPSTREAM_FILE = ROOT / "state" / "upstream.json"
 INSTALLED_FILE = ROOT / "state" / "installed.json"
 README = ROOT / "README.md"
+CELLAR = Path("/opt/homebrew/Cellar")
 
 
 def home() -> Path:
@@ -116,11 +120,18 @@ def version_key(v: str) -> list[tuple[int, object]]:
     return [(0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"[.\-+_]", v.lstrip("v")) if p]
 
 
+# Commit- and build-stamped versions: a date, then a hash that has no order of its own.
+DATED_RE = re.compile(r"(\d{4}\.\d\d\.\d\d)-[0-9a-f]{7,}")
+
+
 def is_newer(new: str | None, old: str | None) -> bool:
     if not new:
         return False
     if not old:
         return True
+    a, b = DATED_RE.fullmatch(new), DATED_RE.fullmatch(old)
+    if a and b:
+        return a[1] > b[1] or (a[1] == b[1] and new != old)
     if re.match(r"v?\d", new) and re.match(r"v?\d", old):
         return version_key(new) > version_key(old)
     return new != old  # non-numeric "versions" such as a model name: any change counts
@@ -135,6 +146,13 @@ def _run(cmd: list[str]) -> tuple[int, str]:
 
 
 def installed_version(spec: dict) -> str | None:
+    if "brew" in spec:
+        # Directory names, not `brew list`: brew writes to its own prefix and fails in a sandbox.
+        try:
+            found = [re.sub(r"_\d+$", "", p.name) for p in (CELLAR / spec["brew"]).iterdir() if p.name[0].isdigit()]
+        except OSError:
+            return None
+        return max(found, key=version_key, default=None)
     if "plist" in spec:
         p = Path(spec["plist"]) / "Contents" / "Info.plist"
         try:
@@ -165,14 +183,18 @@ def installed_version(spec: dict) -> str | None:
 # ---------------------------------------------------------------- upstream feeds
 
 
-def http_json(url: str) -> object:
-    headers = {"User-Agent": "optimal-coding-workflow-version-check", "Accept": "application/json"}
+def http_text(url: str, accept: str = "*/*") -> str:
+    headers = {"User-Agent": "optimal-coding-workflow-version-check", "Accept": accept}
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode())
+        return r.read().decode()
+
+
+def http_json(url: str) -> object:
+    return json.loads(http_text(url, "application/json"))
 
 
 def dig(data: object, path: str) -> object:
@@ -181,10 +203,38 @@ def dig(data: object, path: str) -> object:
     return data
 
 
-def latest_version(src: dict, fetch=http_json) -> str:
+# Feeds are untrusted text that ends up in issue titles and bodies: no markdown, mentions or newlines.
+VERSION_SAFE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,99}")
+NAME_SAFE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,99}")
+SET_TYPES = {"models_dev", "regex_page"}  # these list names; every other type gives one version
+
+
+def listed_names(src: dict, fetch, text) -> list[str]:
+    if src["type"] == "models_dev":
+        found = fetch("https://models.dev/api.json")[src["provider"]]["models"]
+    else:
+        found = [m.group(0) for m in re.finditer(src["pattern"], text(src["url"]))]
+    names = sorted({n for n in found if NAME_SAFE_RE.fullmatch(n) and not _excluded(n, src.get("exclude", []))})
+    if not names:
+        raise ValueError("no model names found: the source changed shape")
+    return names
+
+
+def latest_version(src: dict, fetch=http_json, text=http_text) -> str | list[str]:
+    if src["type"] in SET_TYPES:
+        return listed_names(src, fetch, text)
+    version = _feed_version(src, fetch)
+    if not VERSION_SAFE_RE.fullmatch(version):
+        raise ValueError(f"unexpected characters in version: {version[:60]!r}")
+    return version
+
+
+def _feed_version(src: dict, fetch) -> str:
     kind = src["type"]
     if kind == "npm":
         return fetch(f"https://registry.npmjs.org/{src['package']}/{src.get('tag', 'latest')}")["version"]
+    if kind == "pypi":
+        return fetch(f"https://pypi.org/pypi/{src['package']}/json")["info"]["version"]
     if kind == "github_release":
         if src.get("prerelease"):
             releases = fetch(f"https://api.github.com/repos/{src['repo']}/releases?per_page=10")
@@ -197,10 +247,19 @@ def latest_version(src: dict, fetch=http_json) -> str:
     if kind == "github_file":
         url = f"https://raw.githubusercontent.com/{src['repo']}/{src.get('ref', 'HEAD')}/{src['path']}"
         return str(dig(fetch(url), src["field"]))
+    if kind == "github_commit":
+        path = urllib.parse.quote(src["path"], safe="")
+        commit = fetch(f"https://api.github.com/repos/{src['repo']}/commits?path={path}&per_page=1")[0]
+        date = commit["commit"]["committer"]["date"][:10].replace("-", ".")
+        return f"{date}-{commit['sha'][:7]}"
     if kind == "json_url":
         return str(dig(fetch(src["url"]), src["field"]))
+    if kind == "brew_formula":
+        return str(fetch(f"https://formulae.brew.sh/api/formula/{src['formula']}.json")["versions"]["stable"])
     if kind == "brew_cask":
-        return str(fetch(f"https://formulae.brew.sh/api/cask/{src['cask']}.json")["version"]).split(",")[0]
+        version = str(fetch(f"https://formulae.brew.sh/api/cask/{src['cask']}.json")["version"]).split(",")[0]
+        # Some casks append a build id the app itself does not report.
+        return version.split(src["cut"])[0] if "cut" in src else version
     raise ValueError(f"unknown upstream type {kind}")
 
 
@@ -242,6 +301,58 @@ def _copy_file(src: Path, dest: Path, email: str | None) -> None:
     dest.chmod(0o755 if os.access(src, os.X_OK) else 0o644)
 
 
+MODEL_LINE_RE = re.compile(
+    r"^\s*(?:[*-]\s+)?(auto|[a-z][a-z0-9._]*(?:-[a-z0-9._]+)+)(?:\s+(?:-\s.*|\(.*\)))?\s*$", re.M
+)
+
+
+def model_ids(output: str) -> list[str]:
+    return sorted(set(MODEL_LINE_RE.findall(output)))
+
+
+def _listing(entry: dict) -> str | None:
+    """Text to record, or None to keep the last good copy."""
+    if "json" in entry:
+        data = load_json(Path(entry["json"].replace("~", str(home()), 1)), {})
+        ids = [str(m.get(entry["field"], "")) for m in data.get(entry["list"], [])]
+        ids = [i for i in ids if NAME_SAFE_RE.fullmatch(i)]
+        return "".join(f"{i}\n" for i in ids) or None
+    try:
+        out = subprocess.run(entry["cmd"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    if not entry.get("ids"):
+        return out.stdout
+    # grok exits 0 with a stale built-in list when logged out.
+    if "not authenticated" in (out.stdout + out.stderr).lower():
+        return None
+    return "".join(f"{i}\n" for i in model_ids(out.stdout)) or None
+
+
+def record_listing(entry: dict, email: str | None) -> None:
+    source = entry.get("json") or " ".join(entry["cmd"])
+    text = _listing(entry)
+    if text is None:
+        print(f"skip (failed, kept the old copy): {source}", file=sys.stderr)
+        return
+    dest = ROOT / entry["dest"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(redact(text, ".txt", email=email))
+    print(f"recorded: {source} -> {entry['dest']}")
+
+
+def record_installed() -> None:
+    previous = load_json(INSTALLED_FILE, {}).get("tools", {})
+    installed = {"recorded": today(), "tools": {}}
+    for t in load_json(TOOLS_FILE, {}).get("tools", []):
+        if "installed" in t:
+            installed["tools"][t["id"]] = installed_version(t["installed"]) or previous.get(t["id"])
+    save_json(INSTALLED_FILE, installed)
+    print(f"recorded installed versions -> {INSTALLED_FILE.relative_to(ROOT)}")
+
+
 def cmd_snapshot(args) -> int:
     spec = load_json(SNAPSHOT_FILE, {})
     excludes = spec.get("exclude", [])
@@ -263,27 +374,10 @@ def cmd_snapshot(args) -> int:
             _copy_file(src, dest, email)
         print(f"copied: {entry['src']} -> {entry['dest']}")
 
-    for extra in spec.get("commands", []):
-        code, _ = _run(extra["cmd"])
-        dest = ROOT / extra["dest"]
-        if code != 0:  # keep the last good copy rather than recording an error
-            print(f"skip (exit {code}): {' '.join(extra['cmd'])}", file=sys.stderr)
-            continue
-        out = subprocess.run(extra["cmd"], capture_output=True, text=True, timeout=60).stdout
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(redact(out, ".txt", email=email))
-        print(f"recorded: {' '.join(extra['cmd'])} -> {extra['dest']}")
+    for entry in spec.get("commands", []):
+        record_listing(entry, email)
 
-    tools = load_json(TOOLS_FILE, {})
-    previous = load_json(INSTALLED_FILE, {})
-    installed = {"recorded": today(), "tools": {}, "supporting": {}}
-    for group, items in (("tools", tools.get("tools", [])), ("supporting", tools.get("supporting", []))):
-        for t in items:
-            if "installed" in t:
-                v = installed_version(t["installed"]) or previous.get(group, {}).get(t["id"])
-                installed[group][t["id"]] = v
-    save_json(INSTALLED_FILE, installed)
-    print(f"recorded installed versions -> {INSTALLED_FILE.relative_to(ROOT)}")
+    record_installed()
     render_readme()
     return cmd_scan(args)
 
@@ -291,13 +385,25 @@ def cmd_snapshot(args) -> int:
 # ---------------------------------------------------------------- check
 
 
-def issue_body(tool: dict, new: str, old: str | None, installed: str | None) -> str:
-    changelog = tool.get("changelog", "").replace("{version}", new)
+def issue_body(tool: dict, new: str | list[str], old: str | None, installed: str | None) -> str:
+    if isinstance(new, list):
+        changelog = tool.get("changelog", "")
+        headline = [f"**{tool['name']}**: {len(new)} not seen before.", "", *[f"- `{n}`" for n in new]]
+    else:
+        changelog = tool.get("changelog", "").replace("{version}", new)
+        headline = [
+            f"**{tool['name']} {new}** is out (last recorded: {old or 'none'}; on the Mac at last snapshot: {installed or 'n/a'})."
+        ]
     lines = [
-        f"**{tool['name']} {new}** is out (last recorded: {old or 'none'}; on the Mac at last snapshot: {installed or 'n/a'}).",
+        *headline,
         "",
         f"- Release notes: {changelog}" if changelog else "- Release notes: (no link configured in tools.json)",
         f"- Role in the workflow: {tool.get('role', '')}",
+        "",
+        "### How to update",
+        "```",
+        tool.get("update", "# no update step configured in tools.json"),
+        "```",
         "",
         "### What to look for",
         tool.get("watch", "Anything that changes how the workflow uses this tool."),
@@ -343,17 +449,22 @@ class GitHub:
             if e.code != 422:  # 422 = already exists
                 raise
 
-    def report(self, tool: dict, new: str, old: str | None, installed: str | None) -> str:
+    def report(self, tool: dict, new: str | list[str], old: str | None, installed: str | None) -> str:
         label = f"tool:{tool['id']}"
         self.ensure_label("tool-update", "1d76db")
         self.ensure_label(label, "c5def5")
-        title = f"{tool['name']} {new}: review for workflow changes"
+        if isinstance(new, list):
+            text = ", ".join(new)
+            title = f"{tool['name']}: new {text}"[:200]
+            comment = f"Also new: {', '.join(f'`{n}`' for n in new)}"
+        else:
+            title = f"{tool['name']} {new}: review for workflow changes"
+            comment = f"Now **{new}** (was {old}). {tool.get('changelog', '').replace('{version}', new)}".strip()
         open_issues = self.call("GET", f"/issues?state=open&labels=tool-update,{label}&per_page=5") or []
         open_issues = [i for i in open_issues if "pull_request" not in i]
         if open_issues:
             n = open_issues[0]["number"]
-            changelog = tool.get("changelog", "").replace("{version}", new)
-            self.call("POST", f"/issues/{n}/comments", {"body": f"Now **{new}** (was {old}). {changelog}".strip()})
+            self.call("POST", f"/issues/{n}/comments", {"body": comment})
             self.call("PATCH", f"/issues/{n}", {"title": title})
             return f"updated #{n}"
         body = {"title": title, "body": issue_body(tool, new, old, installed), "labels": ["tool-update", label]}
@@ -367,32 +478,41 @@ class GitHub:
         return f"opened #{issue['number']}"
 
 
-def run_check(tools: list[dict], upstream: dict, installed: dict, fetch=http_json, github: GitHub | None = None):
-    """Returns (changes, errors, new_upstream). Pure apart from fetch/github, so it is testable."""
+def run_check(tools: list[dict], upstream: dict, installed: dict, fetch=http_json, github: GitHub | None = None,
+              text=http_text):
+    """Returns (changes, errors, new_upstream). Pure apart from fetch/text/github, so it is testable."""
     upstream = json.loads(json.dumps(upstream))
     changes, errors = [], []
+    fetch = functools.lru_cache(maxsize=None)(fetch)  # several entries read the same feed
     for tool in tools:
         tid = tool["id"]
         try:
-            latest = latest_version(tool["upstream"], fetch)
+            latest = latest_version(tool["upstream"], fetch, text)
         except Exception as e:  # one broken feed must not hide the others
             errors.append((tid, f"{type(e).__name__}: {e}"))
             continue
         entry = upstream.setdefault(tid, {})
-        old = entry.get("version")
         entry["checked"] = today()
-        if is_newer(latest, old):
-            note = ""
-            if github:
-                try:
-                    note = github.report(tool, latest, old, installed.get(tid))
-                except Exception as e:  # leave the version unrecorded so the next run retries
-                    errors.append((tid, f"issue not filed: {type(e).__name__}: {e}"))
-                    continue
-            changes.append((tid, old, latest, note))
+        many = isinstance(latest, list)
+        key = "ids" if many else "version"
+        old = entry.get(key)
+        if old is None:  # first sighting: a silent baseline, or adding a tool would open an issue
+            entry[key], entry["seen"] = latest, today()
+            continue
+        new = [n for n in latest if n not in old] if many else latest
+        if not (new if many else is_newer(new, old)):
+            continue
+        note = ""
+        if github:
+            try:
+                note = github.report(tool, new, None if many else old, None if many else installed.get(tid))
+            except Exception as e:  # leave it unrecorded so the next run retries
+                errors.append((tid, f"issue not filed: {type(e).__name__}: {e}"))
+                continue
             # Recording is what silences a release, so only a run that filed the issue may do it.
-            if github or not old:
-                entry["version"], entry["seen"] = latest, today()
+            # Names are kept even after a feed drops them, so one that comes back is not new again.
+            entry[key], entry["seen"] = sorted({*old, *new}) if many else new, today()
+        changes.append((tid, None if many else old, ", ".join(new) if many else new, note))
     return changes, errors, upstream
 
 
@@ -431,10 +551,31 @@ def cmd_check(args) -> int:
 def flag(installed: str | None, latest: str | None) -> str:
     if not (installed and latest):
         return ""
+    if bool(DATED_RE.fullmatch(installed)) != bool(DATED_RE.fullmatch(latest)):
+        return ""  # a release number and a commit date say nothing about each other
     if is_newer(latest, installed):
         return "update available"
     # A feed older than what is installed would never raise an alert.
     return "feed behind: check its source" if is_newer(installed, latest) else ""
+
+
+def update_lines(tools: list[dict], installed: dict, upstream: dict) -> list[str]:
+    lines = []
+    for t in tools:
+        i, u = installed.get(t["id"]), upstream.get(t["id"], {}).get("version")
+        if flag(i, u) == "update available":
+            lines += [f"# {t['name']} {i} -> {u}", t.get("update", "# no update step configured in tools.json")]
+    return lines
+
+
+def cmd_updates(args) -> int:
+    lines = update_lines(
+        load_json(TOOLS_FILE, {}).get("tools", []),
+        load_json(INSTALLED_FILE, {}).get("tools", {}),
+        load_json(UPSTREAM_FILE, {}),
+    )
+    print("\n".join(lines) or "# Nothing is outdated.")
+    return 0
 
 
 def status_rows() -> list[tuple[str, str, str, str, str]]:
@@ -443,7 +584,10 @@ def status_rows() -> list[tuple[str, str, str, str, str]]:
     up = load_json(UPSTREAM_FILE, {})
     rows = []
     for t in tools:
-        i, u = inst.get(t["id"]), up.get(t["id"], {}).get("version")
+        entry = up.get(t["id"], {})
+        i, u = inst.get(t["id"]), entry.get("version")
+        if "ids" in entry:
+            u = f"{len(entry['ids'])} models"
         rows.append((t["name"], t.get("role", ""), i or "-", u or "-", flag(i, u)))
     return rows
 
@@ -461,8 +605,6 @@ def render_readme() -> None:
         "| Tool | Role | On the Mac | Latest seen | |",
         "|---|---|---|---|---|",
         *[f"| {n} | {r} | {i} | {u} | {f} |" for n, r, i, u, f in status_rows()],
-        "",
-        "Supporting: " + ", ".join(f"{k} {v or '-'}" for k, v in inst.get("supporting", {}).items()),
         "",
         f"_Mac versions recorded {inst.get('recorded', 'never')}; latest versions checked daily by the "
         "`check-updates` workflow._",
@@ -525,6 +667,7 @@ def main(argv=None) -> int:
     c.add_argument("--only", nargs="*", help="tool ids to check")
     c.set_defaults(fn=cmd_check)
     sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("updates").set_defaults(fn=cmd_updates)
     sub.add_parser("scan").set_defaults(fn=cmd_scan)
     args = p.parse_args(argv)
     return args.fn(args)

@@ -1,6 +1,8 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import workflow as w  # noqa: E402
@@ -131,7 +133,7 @@ class UnannouncedReleases(unittest.TestCase):
     def test_a_check_without_github_does_not_use_up_an_alert(self):
         upstream = {"a": {"version": "1.0.0"}}
         changes, _errors, new = w.run_check(Check.tools[:2], upstream, {}, fetch=Check().fetch)
-        self.assertEqual([c[0] for c in changes], ["a", "b"])
+        self.assertEqual([c[0] for c in changes], ["a"])
         self.assertEqual(new["a"]["version"], "1.0.0")
         self.assertEqual(new["b"]["version"], "1.0.0", "a first sighting is the baseline")
 
@@ -175,6 +177,149 @@ class IssueFiling(unittest.TestCase):
         self.assertIn(("POST", "/issues/3/comments"), gh.calls)
         self.assertIn(("PATCH", "/issues/3"), gh.calls)
         self.assertNotIn(("POST", "/issues"), gh.calls)
+
+
+class FirstSighting(unittest.TestCase):
+    def test_a_new_entry_is_a_silent_baseline_even_with_github(self):
+        gh = FakeGitHub()
+        changes, _errors, new = w.run_check(Check.tools[:2], {}, {}, fetch=Check().fetch, github=gh)
+        self.assertEqual((changes, gh.reports), ([], []))
+        self.assertEqual(new["a"]["version"], "2.0.0")
+
+
+def feed(*ids):
+    return {"anthropic": {"models": {i: {} for i in ids}}, "openai": {"models": {"gpt-9": {}, "gpt-9-healthcare": {}}}}
+
+
+ANTHROPIC = {"id": "m", "name": "Anthropic models", "upstream": {"type": "models_dev", "provider": "anthropic"}}
+OPENAI = {"id": "o", "name": "OpenAI models",
+          "upstream": {"type": "models_dev", "provider": "openai", "exclude": ["*-healthcare"]}}
+
+
+class NewModels(unittest.TestCase):
+    def test_only_unseen_ids_are_reported_and_a_dropped_id_never_realerts(self):
+        gh = FakeGitHub()
+        state = {"m": {"ids": ["a-1", "a-2"]}}
+        _c, _e, state = w.run_check([ANTHROPIC], state, {}, fetch=lambda u: feed("a-2", "a-3"), github=gh)
+        self.assertEqual(gh.reports, [("m", ["a-3"], None, None)])
+        self.assertEqual(state["m"]["ids"], ["a-1", "a-2", "a-3"])
+        changes, _e, state = w.run_check([ANTHROPIC], state, {}, fetch=lambda u: feed("a-1", "a-3"), github=gh)
+        self.assertEqual(changes, [])
+
+    def test_baseline_excludes_and_one_fetch_per_url(self):
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            return feed("a-1")
+
+        changes, errors, state = w.run_check([ANTHROPIC, OPENAI], {}, {}, fetch=fetch, github=FakeGitHub())
+        self.assertEqual((changes, errors), ([], []))
+        self.assertEqual(state["o"]["ids"], ["gpt-9"])
+        self.assertEqual(calls, ["https://models.dev/api.json"])
+
+    def test_without_github_new_ids_stay_pending(self):
+        changes, _e, state = w.run_check([ANTHROPIC], {"m": {"ids": ["a-1"]}}, {}, fetch=lambda u: feed("a-1", "a-2"))
+        self.assertEqual([c[0] for c in changes], ["m"])
+        self.assertEqual(state["m"]["ids"], ["a-1"])
+
+    def test_unsafe_ids_never_reach_an_issue(self):
+        ids = w.latest_version(ANTHROPIC["upstream"], lambda u: feed("ok-1", "@someone", "a`b", "x\n# y", "[l](u)"))
+        self.assertEqual(ids, ["ok-1"])
+
+    def test_an_empty_model_list_is_an_error(self):
+        with self.assertRaises(ValueError):
+            w.latest_version(ANTHROPIC["upstream"], lambda u: feed())
+
+    def test_names_are_read_from_a_page_and_no_match_is_an_error(self):
+        src = {"type": "regex_page", "url": "https://x", "pattern": r"\b(?:Composer|Grok) \d+(?:\.\d+)*\b"}
+        page = "pool covers Grok 4.7 and Composer 2.5. Grok 4.7 (Fast)"
+        self.assertEqual(w.latest_version(src, text=lambda u: page), ["Composer 2.5", "Grok 4.7"])
+        with self.assertRaises(ValueError):
+            w.latest_version(src, text=lambda u: "<html>redesigned</html>")
+
+    def test_the_issue_lists_only_the_new_ids(self):
+        body = w.issue_body(ANTHROPIC, ["a-3"], None, None)
+        self.assertIn("- `a-3`", body)
+        self.assertNotIn("a-1", body)
+
+
+class MoreFeeds(unittest.TestCase):
+    def test_pypi_brew_formula_and_latest_commit_on_a_path(self):
+        def fetch(url):
+            if "pypi.org" in url:
+                return {"info": {"version": "1.2.3"}}
+            if "formula/git.json" in url:
+                return {"versions": {"stable": "2.98.0"}}
+            self.assertEqual(url, "https://api.github.com/repos/o/r/commits?path=plugins%2Fx&per_page=1")
+            return [{"sha": "0390402abcdef", "commit": {"committer": {"date": "2026-09-30T05:47:37Z"}}}]
+
+        self.assertEqual(w.latest_version({"type": "pypi", "package": "p"}, fetch), "1.2.3")
+        self.assertEqual(w.latest_version({"type": "brew_formula", "formula": "git"}, fetch), "2.98.0")
+        src = {"type": "github_commit", "repo": "o/r", "path": "plugins/x"}
+        self.assertEqual(w.latest_version(src, fetch), "2026.09.30-0390402")
+
+    def test_a_cask_build_suffix_can_be_cut(self):
+        src = {"type": "brew_cask", "cask": "github", "cut": "-"}
+        self.assertEqual(w.latest_version(src, lambda u: {"version": "4.0.1-53be01da"}), "4.0.1")
+
+    def test_a_version_that_could_inject_markdown_is_rejected(self):
+        with self.assertRaises(ValueError):
+            w.latest_version({"type": "npm", "package": "p"}, lambda u: {"version": "1.0 @everyone"})
+
+    def test_a_new_hash_counts_as_newer_on_the_same_date_and_never_on_an_older_one(self):
+        self.assertTrue(w.is_newer("2026.10.14-0aaaaaa", "2026.10.14-fbbbbbb"))
+        self.assertFalse(w.is_newer("2026.10.13-fbbbbbb", "2026.10.14-0aaaaaa"))
+        self.assertFalse(w.is_newer("2026.10.14-0aaaaaa", "2026.10.14-0aaaaaa"))
+
+    def test_a_commit_date_is_not_compared_with_a_release_number(self):
+        self.assertEqual(w.flag("1.0.0", "2026.11.06-cb421c8"), "")
+
+
+class Updates(unittest.TestCase):
+    tools = [
+        {"id": "a", "name": "A", "update": "brew upgrade a"},
+        {"id": "b", "name": "B", "update": "brew upgrade b"},
+    ]
+
+    def test_prints_commands_for_outdated_tools_only(self):
+        out = w.update_lines(self.tools, {"a": "1.0.0", "b": "2.0.0"}, {"a": {"version": "1.1.0"}, "b": {"version": "2.0.0"}})
+        self.assertEqual(out, ["# A 1.0.0 -> 1.1.0", "brew upgrade a"])
+
+    def test_the_issue_shows_how_to_update(self):
+        self.assertIn("brew upgrade a", w.issue_body(self.tools[0], "1.1.0", "1.0.0", "1.0.0"))
+
+
+class Installed(unittest.TestCase):
+    def test_brew_versions_come_from_cellar_directory_names(self):
+        with tempfile.TemporaryDirectory() as d:
+            for v in ("2.9.0", "2.47.1_2", ".keep"):
+                (Path(d) / "git" / v).mkdir(parents=True)
+            with mock.patch.object(w, "CELLAR", Path(d)):
+                self.assertEqual(w.installed_version({"brew": "git"}), "2.47.1")
+                self.assertIsNone(w.installed_version({"brew": "absent"}))
+
+
+class ModelLists(unittest.TestCase):
+    def test_only_ids_are_kept_from_a_cli_listing(self):
+        out = "Default model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\nauto - Auto\ncomposer-2.5 - Composer 2.5 (current)\nTip: use --model\n"
+        self.assertEqual(w.model_ids(out), ["auto", "composer-2.5", "grok-4.5", "grok-4.6"])
+
+    def test_snapshot_records_ids_and_keeps_the_old_file_on_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cache = root / "cache.json"
+            cache.write_text('{"identity": "me", "models": [{"slug": "gpt-9", "description": "long"}]}')
+            entry = {"json": str(cache), "list": "models", "field": "slug", "dest": "codex.txt"}
+            with mock.patch.object(w, "ROOT", root):
+                w.record_listing(entry, None)
+                self.assertEqual((root / "codex.txt").read_text(), "gpt-9\n")
+                cache.write_text("broken")
+                w.record_listing(entry, None)
+                w.record_listing({"cmd": ["false"], "ids": True, "dest": "codex.txt"}, None)
+                w.record_listing({"cmd": ["echo", "You are not authenticated.\n - grok-4.6"], "ids": True,
+                                  "dest": "codex.txt"}, None)
+                self.assertEqual((root / "codex.txt").read_text(), "gpt-9\n")
 
 
 if __name__ == "__main__":
