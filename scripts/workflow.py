@@ -383,7 +383,11 @@ def run_check(tools: list[dict], upstream: dict, installed: dict, fetch=http_jso
         if is_newer(latest, old):
             note = ""
             if github:
-                note = github.report(tool, latest, old, installed.get(tid))
+                try:
+                    note = github.report(tool, latest, old, installed.get(tid))
+                except Exception as e:  # leave the version unrecorded so the next run retries
+                    errors.append((tid, f"issue not filed: {type(e).__name__}: {e}"))
+                    continue
             changes.append((tid, old, latest, note))
             entry["version"], entry["seen"] = latest, today()
     return changes, errors, upstream
@@ -407,7 +411,7 @@ def cmd_check(args) -> int:
     out += [f"| {t} | {o or '-'} | {n} | {note or '-'} |" for t, o, n, note in changes]
     report = "\n".join(out) if changes else "No tool has a new version."
     if errors:
-        report += "\n\n**Feeds that failed** (fix the source in tools.json):\n" + "\n".join(f"- {t}: {e}" for t, e in errors)
+        report += "\n\n**Failed** (a feed error means its source in tools.json needs fixing):\n" + "\n".join(f"- {t}: {e}" for t, e in errors)
     print(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
@@ -421,6 +425,15 @@ def cmd_check(args) -> int:
 # ---------------------------------------------------------------- status / readme
 
 
+def flag(installed: str | None, latest: str | None) -> str:
+    if not (installed and latest):
+        return ""
+    if is_newer(latest, installed):
+        return "update available"
+    # A feed older than what is installed would never raise an alert.
+    return "feed behind: check its source" if is_newer(installed, latest) else ""
+
+
 def status_rows() -> list[tuple[str, str, str, str, str]]:
     tools = load_json(TOOLS_FILE, {}).get("tools", [])
     inst = load_json(INSTALLED_FILE, {}).get("tools", {})
@@ -428,8 +441,7 @@ def status_rows() -> list[tuple[str, str, str, str, str]]:
     rows = []
     for t in tools:
         i, u = inst.get(t["id"]), up.get(t["id"], {}).get("version")
-        flag = "update available" if i and u and is_newer(u, i) else ""
-        rows.append((t["name"], t.get("role", ""), i or "-", u or "-", flag))
+        rows.append((t["name"], t.get("role", ""), i or "-", u or "-", flag(i, u)))
     return rows
 
 

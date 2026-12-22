@@ -111,6 +111,30 @@ class Check(unittest.TestCase):
         self.assertIn("`config/codex/`", body)
 
 
+class FlakyGitHub(FakeGitHub):
+    def report(self, tool, new, old, installed):
+        if tool["id"] == "a":
+            raise OSError("API down")
+        return super().report(tool, new, old, installed)
+
+
+class IssueFailure(unittest.TestCase):
+    def test_a_failed_issue_is_retried_next_run_and_does_not_stop_the_rest(self):
+        upstream = {"a": {"version": "1.0.0"}, "b": {"version": "0.9.0"}}
+        changes, errors, new = w.run_check(Check.tools[:2], upstream, {}, fetch=Check().fetch, github=FlakyGitHub())
+        self.assertEqual([c[0] for c in changes], ["b"])
+        self.assertEqual([e[0] for e in errors], ["a"])
+        self.assertEqual(new["a"]["version"], "1.0.0")
+
+
+class Flags(unittest.TestCase):
+    def test_flags_both_an_outdated_tool_and_a_lagging_feed(self):
+        self.assertEqual(w.flag("1.0.0", "1.1.0"), "update available")
+        self.assertEqual(w.flag("1.6.1", "1.5.30"), "feed behind: check its source")
+        self.assertEqual(w.flag("1.0.0", "1.0.0"), "")
+        self.assertEqual(w.flag(None, "1.0.0"), "")
+
+
 class RecordingGitHub(w.GitHub):
     def __init__(self, open_issues):
         super().__init__("me/repo", "t")
