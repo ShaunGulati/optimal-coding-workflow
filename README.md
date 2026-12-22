@@ -9,7 +9,7 @@ My multi-agent coding setup on a MacBook Pro (M3 Pro, 18 GB): which tools I use,
 | Claude Pro | Claude Code | Lead thread: specs, architecture, core slices, routine review |
 | ChatGPT Plus ($20, tight 5-hour cap) | Codex CLI | Cold-read spec checks, high-risk diffs, tests still failing after 2 fixes |
 | Google AI Pro | Antigravity CLI (`agy`) | Large-repo exploration, long context, heavy slices (Gemini 4 Neon, once the account issue is fixed) |
-| X subscription | Grok Build (Cursor app), Grok CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
+| X subscription | Grok Build, Grok CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
 
 T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/routing.md](setup/routing.md) and is installed into every agent's global instructions.
 
@@ -23,7 +23,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261222.6600 |  |
 | Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.5.30 | feed behind: check its source |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
-| Grok Build (Cursor app) | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.32.24 | 3.35.11 | update available |
+| Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.32.24 | 3.35.11 | update available |
 | Grok CLI | Terminal Grok; own rules (Claude/Cursor rules are switched off), MCP servers shared through compat | 1.0.52 | 1.0.116 | update available |
 | Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
@@ -66,7 +66,7 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | cargo-deny | Dependency audit | 0.22.3 | 0.22.3 |  |
 | cargo-tarpaulin | Rust coverage | 0.32.8 | 0.39.0 | update available |
 | Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
-| Cursor Agent CLI | Terminal Cursor agent | 2026.10.14-0f9edde | 2026.12.15-99da7c2 | update available |
+| Legacy agent CLI (now Grok Build) | Superseded by unified grok 2.x; migrate off cursor-agent | 2026.10.14-0f9edde | 2026.12.15-99da7c2 | update available |
 | Google Agents CLI | ADK agent projects | 1.3.1 | 1.18.1 | update available |
 | macOS | Operating system | 27.2.1 | 27.3 | update available |
 | Claude desktop | Desktop app | 19.39161.7 | 19.39161.7 |  |
@@ -88,9 +88,6 @@ T3 Code is the cockpit. The thread I start in is the lead, and it hands work to 
 | mcpdoc | MCP server for ADK docs | - | 0.0.10 |  |
 | conda (Miniconda) | Default python3 environment | 25.11.1 | 26.11.0 | update available |
 | Python 3.13 (conda base) | Default python3 | 3.13.11 | 3.13.18 | update available |
-| .NET SDK | .NET builds | 10.0.301 | 11.0.101 | update available |
-| OpenJDK (Homebrew) | Java, used by Maven | 24.0.2 | 27.0.1.1 | update available |
-| Azure Functions Core Tools | Local Azure Functions | 4.2.1 | 4.17.0 | update available |
 
 _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-updates` workflow._
 <!-- stack:end -->
@@ -100,7 +97,7 @@ _Mac versions recorded 2026-12-21; latest versions checked daily by the `check-u
 | Path | What it is |
 |---|---|
 | `config/` | Snapshot of the live files: `~/.claude`, `~/.codex`, `~/.gemini`, `~/.grok`, `~/.cursor`, `~/.srt-settings.json`, `~/.t3`. Secrets are redacted and the home path is written as `~`. |
-| `setup/` | `routing.md`, one instruction file per agent, and the installers. `core.md` is a reference copy of the shared rules that no installer reads, and `~/.claude/CLAUDE.md` is edited in place. |
+| `setup/` | `routing.md`, one instruction file per agent, and the installers. Root [AGENTS.md](AGENTS.md) tells agents how those shared sections stay in sync; `~/.claude/CLAUDE.md` is edited in place. |
 | `templates/` | Per-repo files to copy, such as `t3.json`. |
 | `state/installed.json` | Versions on the Mac at the last snapshot. |
 | `state/upstream.json` | Latest version each release feed reported, updated daily. |
@@ -122,13 +119,13 @@ git add -A && git commit -m "Route web research to grok-4.7"
 
 To see what's out of date: `python3 scripts/workflow.py status`. To get the commands that update it: `python3 scripts/workflow.py updates`. It only prints them; lines starting with `#` are manual steps.
 
-To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.sh`. For the Codex, Grok and Cursor rules, edit their file in `setup/` and run `sh setup/install.sh`, then apply the routing again. The installer only appends to Claude's and Antigravity's files when the section is missing, so edit those two in place. Then snapshot.
+To change the routing, edit `setup/routing.md` and run `sh setup/apply-routing.sh`. For the Codex, Grok and Grok Build rules, edit their file in `setup/` and run `sh setup/install.sh`, then apply the routing again. The installer only appends to Claude's and Antigravity's files when the section is missing, so edit those two in place. Then snapshot.
 
 ## Update alerts
 
 The `check-updates` workflow runs every day at 14:17 UTC. Run it by hand from the Actions tab to check sooner. For each tool whose release feed shows a newer version, it opens an issue labelled `tool-update` and `tool:<id>` and assigns it to me, so GitHub notifies me. If that tool already has an open issue, it adds a comment and retitles the issue instead of opening another. Each issue says how to update, links the release notes, and lists what to look for and which files might need changing. Close it with one line: what changed, or "no workflow change".
 
-New models raise the same kind of issue, listing only the new names: Anthropic, OpenAI, xAI and Google from [models.dev](https://models.dev), and Grok Build's included models from Cursor's pricing page. A name is remembered after a feed drops it, so it never alerts twice. Cursor's Fast variants are ignored.
+New models raise the same kind of issue, listing only the new names: Anthropic, OpenAI, xAI and Google from [models.dev](https://models.dev), and Grok Build's included models from the [models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing) page. A name is remembered after a feed drops it, so it never alerts twice. Grok Build Fast variants are ignored.
 
 Each post carries a hidden marker, so if a run files an issue but cannot push its state, the next run does not post the same thing again.
 

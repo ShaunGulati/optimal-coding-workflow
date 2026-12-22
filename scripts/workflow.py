@@ -187,11 +187,14 @@ def installed_version(spec: dict) -> str | None:
             return None
         return max(found, key=version_key, default=None)
     if "plist" in spec:
-        p = Path(spec["plist"]) / "Contents" / "Info.plist"
-        try:
-            return plistlib.loads(p.read_bytes()).get("CFBundleShortVersionString")
-        except OSError:
-            return None
+        roots = spec["plist"] if isinstance(spec["plist"], list) else [spec["plist"]]
+        for root in roots:
+            p = Path(root) / "Contents" / "Info.plist"
+            try:
+                return plistlib.loads(p.read_bytes()).get("CFBundleShortVersionString")
+            except OSError:
+                continue
+        return None
     if "claude_plugin" in spec:
         p = home() / ".claude" / "plugins" / "installed_plugins.json"
         try:

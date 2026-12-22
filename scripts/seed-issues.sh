@@ -19,7 +19,7 @@ issue "Grok CLI is stuck on 1.0.52 (npm latest 1.0.116)" "tool-update,tool:grok-
 - [ ] Snapshot and commit"
 
 issue "Grok Build app 3.32.24 → 3.35.11" "tool-update,tool:grok-build" \
-"Cursor.app is three minor versions behind the stable feed. Update it, then check that only grok-4.7 and composer-2.5 are first-party (the others bill extra) and that ~/.cursor/rules still loads. https://cursor.com/changelog"
+"Grok Build is three minor versions behind the stable feed. Update it, then check that only grok-4.7 and composer-2.5 are first-party (the others bill extra) and that ~/.cursor/rules still loads. https://docs.grok.com/build/whats-new"
 
 issue "Matt Pocock skills 1.3.1 → 1.3.2" "tool-update,tool:mattpocock-skills" \
 "https://github.com/mattpocock/skills/blob/main/CHANGELOG.md. Check that /grill-with-docs, /to-spec and /to-tickets, which CLAUDE.md names, still exist. Update with \`claude plugin update mattpocock-skills@claude-plugins-official\`."
