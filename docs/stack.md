@@ -5,14 +5,14 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 
 | Tool | Role | On the Mac | Latest seen | |
 |---|---|---|---|---|
-| Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.356 | update available |
-| Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.179.0 |  |
-| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261222.6640 | update available |
-| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.2 | update available |
+| Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.357 | update available |
+| Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.180.0 | update available |
+| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261223.6683 | update available |
+| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.3 | update available |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
-| Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.35.11 |  |
+| Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.36.4 | update available |
 | Grok Build CLI | Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat | 2.0.25 | 2.0.25 |  |
-| Grok Bot | Lid-closed ops only | 1.14.0 | 1.14.0 |  |
+| Grok Bot | Lid-closed ops only | 1.14.0 | 1.15.0 | update available |
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
 | Matt Pocock skills | Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs | 1.3.1 | 1.3.2 | update available |
@@ -52,24 +52,24 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 | cargo-deny | Dependency audit | 0.22.3 | 0.22.3 |  |
 | cargo-tarpaulin | Rust coverage | 0.32.8 | 0.39.0 | update available |
 | Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
-| Google Agents CLI | ADK agent projects | 1.3.1 | 1.18.1 | update available |
-| macOS | Operating system | 27.2.1 | 27.3 | update available |
-| Claude desktop | Desktop app | 19.39161.7 | 19.39161.7 |  |
+| Google Agents CLI | ADK agent projects | 1.3.1 | 1.19.0 | update available |
+| macOS | Operating system | 27.2.1 | 27.3.1 | update available |
+| Claude desktop | Desktop app | 19.39161.7 | 19.56994.1 | update available |
 | Docker Desktop | Containers | 4.57.0 | 4.103.0 | update available |
 | kitty | Terminal | 0.37.0 | 0.51.1 | update available |
 | GitHub Desktop | Git GUI | 3.5.2 | 4.0.1 | update available |
-| Postman | API client | 11.59.3 | 12.42.2 | update available |
+| Postman | API client | 11.59.3 | 12.42.3 | update available |
 | Ollama | Local models | 0.40.23 | 0.40.25 | update available |
-| Obsidian | Notes | 1.14.4 | 1.15.1 | update available |
+| Obsidian | Notes | 1.14.4 | 1.16.2 | update available |
 | Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
 | origin-apps plugin | Claude Code plugin | 2026.12.20 | 2026.09.30-0390402 |  |
 | lua-lsp plugin | Claude Code plugin | 2026.08.08 | 2026.11.06-cb421c8 | update available |
 | swift-lsp plugin | Claude Code plugin | 2026.10.26 | 2026.11.06-cb421c8 | update available |
 | typescript-lsp plugin | Claude Code plugin | 2026.11.17 | 2026.11.06-cb421c8 |  |
 | find-skills skill | Skill from vercel-labs/skills | 2026.10.12 | 2026.12.22-d466dd7 | update available |
-| Google Agents CLI skills | Skills from google/agents-cli | 2026.08.06 | 2026.12.18-e5b94d7 | update available |
+| Google Agents CLI skills | Skills from google/agents-cli | 2026.08.06 | 2026.12.23-e03bee1 | update available |
 | google-antigravity-sdk plugin | Gemini plugin | 2026.08.06 | 2026.11.12-313e097 | update available |
-| mcp-remote | MCP bridge (Linear) | - | 0.19.0 |  |
+| mcp-remote | MCP bridge (Linear) | - | 0.19.1 |  |
 | mcpdoc | MCP server for ADK docs | - | 0.0.10 |  |
-| conda (Miniconda) | Default python3 environment | 25.11.1 | 26.11.0 | update available |
+| conda (Miniconda) | Default python3 environment | 25.11.1 | 26.11.1 | update available |
 | Python 3.13 (conda base) | Default python3 | 3.13.11 | 3.13.18 | update available |
