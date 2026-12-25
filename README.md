@@ -120,7 +120,7 @@ If a feed breaks (a URL moves, or a page stops naming any model), the run fails,
    | `models_dev` | `provider`, `exclude` (patterns) |
    | `regex_page` | `url`, `pattern` |
 
-3. `installed` is one of `{"brew": "<formula>"}`, `{"cmd": [...]}`, `{"plist": "/Applications/X.app"}`, `{"claude_plugin": "name@marketplace"}` or `{"conda": "<package>"}`. For a `github_commit` entry, use the install day instead: `{"claude_plugin_date": "name@marketplace"}`, `{"skills_date": "owner/repo"}` or `{"mtime": "<file>"}`. `{version}` in `update` becomes the new version.
+3. `installed` is one of `{"brew": "<formula>"}`, `{"cmd": [...]}`, `{"plist": "/Applications/X.app"}` or `{"claude_plugin": "name@marketplace"}`. For a `github_commit` entry, use the install day instead: `{"claude_plugin_date": "name@marketplace"}`, `{"skills_date": "owner/repo"}` or `{"mtime": "<file>"}`. `{version}` in `update` becomes the new version.
 4. Run `python3 scripts/workflow.py check --only <id> --write` to record the baseline, then `snapshot`.
 
 ## Safety

@@ -58,18 +58,12 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 | Docker Desktop | Containers | 4.57.0 | 4.103.0 | update available |
 | kitty | Terminal | 0.37.0 | 0.51.1 | update available |
 | GitHub Desktop | Git GUI | 3.5.2 | 4.0.1 | update available |
-| Postman | API client | 11.59.3 | 12.42.3 | update available |
 | Ollama | Local models | 0.40.23 | 0.40.25 | update available |
-| Obsidian | Notes | 1.14.4 | 1.16.2 | update available |
 | Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
 | origin-apps plugin | Claude Code plugin | 2026.12.20 | 2026.09.30-0390402 |  |
 | lua-lsp plugin | Claude Code plugin | 2026.08.08 | 2026.11.06-cb421c8 | update available |
 | swift-lsp plugin | Claude Code plugin | 2026.10.26 | 2026.11.06-cb421c8 | update available |
 | typescript-lsp plugin | Claude Code plugin | 2026.11.17 | 2026.11.06-cb421c8 |  |
 | find-skills skill | Skill from vercel-labs/skills | 2026.10.12 | 2026.12.22-d466dd7 | update available |
-| Google Agents CLI skills | Skills from google/agents-cli | 2026.08.06 | 2026.12.23-e03bee1 | update available |
 | google-antigravity-sdk plugin | Gemini plugin | 2026.08.06 | 2026.11.12-313e097 | update available |
-| mcp-remote | MCP bridge (Linear) | - | 0.19.1 |  |
 | mcpdoc | MCP server for ADK docs | - | 0.0.10 |  |
-| conda (Miniconda) | Default python3 environment | 25.11.1 | 26.11.1 | update available |
-| Python 3.13 (conda base) | Default python3 | 3.13.11 | 3.13.18 | update available |
