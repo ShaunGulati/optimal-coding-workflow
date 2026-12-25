@@ -370,7 +370,7 @@ class Review(unittest.TestCase):
             if t["upstream"]["type"] == "github_commit":
                 self.assertTrue(set(t.get("installed", {})) & {"claude_plugin_date", "skills_date", "mtime"}, t["id"])
 
-    def test_dated_installed_readers_and_conda(self):
+    def test_dated_installed_readers(self):
         with tempfile.TemporaryDirectory() as d:
             home = Path(d)
             (home / ".claude" / "plugins").mkdir(parents=True)
@@ -382,15 +382,10 @@ class Review(unittest.TestCase):
                 "y": {"source": "o/r", "updatedAt": "2026-10-12T22:00:00Z"}}}))
             (home / "plugin.json").write_text("{}")
             os.utime(home / "plugin.json", (1_790_000_000, 1_790_000_000))
-            meta = home / "conda-meta"
-            meta.mkdir()
-            for name in ("conda-25.11.1-py313_0", "conda-libmamba-solver-25.1.0-py_0", "python-3.13.11-h_0"):
-                (meta / f"{name}.json").write_text("{}")
-            with mock.patch.dict(os.environ, {"WORKFLOW_HOME": d}), mock.patch.object(w, "CONDA_META", meta):
+            with mock.patch.dict(os.environ, {"WORKFLOW_HOME": d}):
                 self.assertEqual(w.installed_version({"claude_plugin_date": "p@m"}), "2026.08.08")
                 self.assertEqual(w.installed_version({"skills_date": "o/r"}), "2026.10.12")
                 self.assertEqual(w.installed_version({"mtime": "~/plugin.json"}), "2026.09.21")
-                self.assertEqual(w.installed_version({"conda": "conda"}), "25.11.1")
                 self.assertIsNone(w.installed_version({"skills_date": "absent"}))
 
 

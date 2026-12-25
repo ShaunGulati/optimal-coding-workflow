@@ -541,16 +541,6 @@
       "affects": []
     },
     {
-      "id": "postman",
-      "name": "Postman",
-      "role": "API client",
-      "installed": {"plist": "/Applications/Postman.app"},
-      "upstream": {"type": "brew_cask", "cask": "postman"},
-      "update": "# Postman: Settings > Update",
-      "changelog": "https://www.postman.com/release-notes/postman-app/",
-      "affects": []
-    },
-    {
       "id": "ollama",
       "name": "Ollama",
       "role": "Local models",
@@ -558,16 +548,6 @@
       "upstream": {"type": "brew_cask", "cask": "ollama-app"},
       "update": "# Ollama: menu bar icon > Restart to update",
       "changelog": "https://github.com/ollama/ollama/releases",
-      "affects": []
-    },
-    {
-      "id": "obsidian",
-      "name": "Obsidian",
-      "role": "Notes",
-      "installed": {"plist": "/Applications/Obsidian.app"},
-      "upstream": {"type": "brew_cask", "cask": "obsidian"},
-      "update": "# Obsidian: Settings > General > Check for updates",
-      "changelog": "https://obsidian.md/changelog/",
       "affects": []
     },
     {
@@ -631,16 +611,6 @@
       "affects": []
     },
     {
-      "id": "agents-cli-skills",
-      "name": "Google Agents CLI skills",
-      "role": "Skills from google/agents-cli",
-      "installed": {"skills_date": "google/agents-cli"},
-      "upstream": {"type": "github_commit", "repo": "google/agents-cli", "path": "skills"},
-      "update": "npx skills update -g",
-      "changelog": "https://github.com/google/agents-cli/commits/HEAD/skills",
-      "affects": []
-    },
-    {
       "id": "antigravity-sdk-plugin",
       "name": "google-antigravity-sdk plugin",
       "role": "Gemini plugin",
@@ -651,15 +621,6 @@
       "affects": []
     },
     {
-      "id": "mcp-remote",
-      "name": "mcp-remote",
-      "role": "MCP bridge (Linear)",
-      "upstream": {"type": "npm", "package": "mcp-remote"},
-      "update": "npx -y mcp-remote@latest   # refreshes the npx cache; then restart Grok Build",
-      "changelog": "https://www.npmjs.com/package/mcp-remote?activeTab=versions",
-      "affects": ["config/cursor/mcp.json"]
-    },
-    {
       "id": "mcpdoc",
       "name": "mcpdoc",
       "role": "MCP server for ADK docs",
@@ -667,26 +628,6 @@
       "update": "uvx mcpdoc@latest --help   # refreshes the uvx cache; then restart the agent",
       "changelog": "https://github.com/langchain-ai/mcpdoc/releases",
       "affects": ["config/cursor/mcp.json", "config/codex/config.toml", "config/gemini/mcp_config.json"]
-    },
-    {
-      "id": "conda",
-      "name": "conda (Miniconda)",
-      "role": "Default python3 environment",
-      "installed": {"conda": "conda"},
-      "upstream": {"type": "json_url", "url": "https://api.anaconda.org/package/anaconda/conda", "field": "latest_version"},
-      "update": "conda update -n base conda",
-      "changelog": "https://github.com/conda/conda/blob/main/CHANGELOG.md",
-      "affects": []
-    },
-    {
-      "id": "conda-python",
-      "name": "Python 3.13 (conda base)",
-      "role": "Default python3",
-      "installed": {"conda": "python"},
-      "upstream": {"type": "brew_formula", "formula": "python@3.13"},
-      "update": "conda update -n base python",
-      "changelog": "https://docs.python.org/3.13/whatsnew/changelog.html",
-      "affects": []
     }
   ]
 }

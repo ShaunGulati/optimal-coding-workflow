@@ -36,7 +36,6 @@ UPSTREAM_FILE = ROOT / "state" / "upstream.json"
 INSTALLED_FILE = ROOT / "state" / "installed.json"
 STACK = ROOT / "docs" / "stack.md"
 CELLAR = Path("/opt/homebrew/Cellar")
-CONDA_META = Path("/opt/miniconda3/conda-meta")
 
 
 def home() -> Path:
@@ -175,10 +174,6 @@ def installed_version(spec: dict) -> str | None:
         except OSError:
             return None
         return dt.datetime.fromtimestamp(stamp, dt.timezone.utc).strftime("%Y.%m.%d")
-    if "conda" in spec:
-        record = re.compile(re.escape(spec["conda"]) + r"-(\d[^-]*)-[^-]+\.json")
-        found = [m[1] for p in CONDA_META.glob("*.json") if (m := record.fullmatch(p.name))]
-        return max(found, key=version_key, default=None)
     if "brew" in spec:
         # Directory names, not `brew list`: brew writes to its own prefix and fails in a sandbox.
         try:
