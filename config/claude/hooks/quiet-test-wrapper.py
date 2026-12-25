@@ -32,6 +32,9 @@ VERBOSE_RUNNER = re.compile(
 )
 # Commands that stream forever or opted out with a "# raw" comment.
 SKIP = re.compile(r"(--watch\b|\bwatch\b|run-quiet|#\s*raw\b)")
+# Listed in sandbox-policy.json's outside_sandbox. A rewritten command would no
+# longer match that entry, so it would stay sandboxed (where torch aborts).
+UNSANDBOXED = re.compile(r"^\s*uv\s+run\s+pytest\b")
 
 
 def wrapped_command(command):
@@ -39,7 +42,8 @@ def wrapped_command(command):
     if not command or SKIP.search(command):
         return None
     runner_part = LEADING_CD.sub("", command, count=1)
-    if SHELL_OPERATORS.search(runner_part) or not VERBOSE_RUNNER.match(runner_part):
+    if (UNSANDBOXED.match(runner_part) or SHELL_OPERATORS.search(runner_part)
+            or not VERBOSE_RUNNER.match(runner_part)):
         return None
     return f"{shlex.quote(sys.executable)} {shlex.quote(RUNNER)} {shlex.quote(command)}"
 

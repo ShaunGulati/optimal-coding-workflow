@@ -88,6 +88,7 @@ Know the limits:
 
 - Ask rules match command text. `/bin/rm -rf` or a script that deletes slips past them; the write and read limits are what actually hold.
 - `gh` and `git push/pull/fetch` run outside Claude's sandbox, with your full access, and `git` runs the repo's hooks there. The same commands can send data out, as can any allowed domain that accepts uploads.
+- A command that only one project needs outside the sandbox goes in that project's `.claude/settings.local.json` under `sandbox.excludedCommands`, not in the policy. torch 2.16 needs this for `uv run pytest`: the sandbox blocks system queries it makes on import.
 - For Codex to ask *you* rather than its reviewer, set that T3 thread's mode to auto-accept edits.
 - Don't create `~/.cursor/sandbox.json`: T3 then refuses Grok Build text generation.
 

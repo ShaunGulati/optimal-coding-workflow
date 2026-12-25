@@ -37,9 +37,14 @@ def run_hook(script, event, env=None):
 class QuietTestWrapper(unittest.TestCase):
     def test_wraps_common_test_and_build_runners(self):
         for command in ["pytest -q", "pnpm test", "npm run build", "cd app && npx vitest run",
-                        "cargo test", "uv run pytest tests/", "tsc --noEmit", "go test ./...",
+                        "cargo test", "uv run mypy .", "tsc --noEmit", "go test ./...",
                         "CI=1 pnpm test", "cd 'my app' && pytest -x"]:
             self.assertIsNotNone(wrapper.wrapped_command(command), command)
+
+    def test_leaves_commands_excluded_from_the_sandbox_unwrapped(self):
+        # A rewritten command no longer matches sandbox.excludedCommands.
+        for command in ["uv run pytest", "uv run pytest tests/ -x", "cd app && uv run pytest"]:
+            self.assertIsNone(wrapper.wrapped_command(command), command)
 
     def test_leaves_other_commands_alone(self):
         for command in ["ls -la", "git status", "cat pytest.ini", "echo jest", "npm install",
