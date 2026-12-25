@@ -1,3 +1,9 @@
+## If you are a delegated child or subagent
+You are one if another agent wrote your task. Your brief then limits what these rules ask of you, and this section wins over the sections below and the routing rules:
+- Do the task yourself. Don't delegate, spawn agents or run workflows unless the brief says to.
+- Don't read or write `.claude/task-context/HANDOFF.md`, and don't branch, commit or push, unless the brief says to. The lead owns those and the checkout may be shared.
+- Stay inside the brief and report back in the format it asks for. Report anything else you notice instead of acting on it.
+
 ## How work flows
 - Turn a vague request into a spec before coding: ask the questions that settle scope, domain terms and test seams, then split the work into vertical slices (each one narrow path through schema, API, UI and tests). One slice per fresh thread or worktree.
 - Before starting, read `.claude/task-context/HANDOFF.md` if it exists: another agent may have left the previous slice there.
