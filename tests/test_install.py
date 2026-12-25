@@ -100,6 +100,16 @@ class Install(unittest.TestCase):
         self.assertIn("[compat.claude]", self.text(".grok/config.toml"))
         self.assertTrue(os.access(self.home / ".local/bin/agent-usage", os.X_OK))
 
+    def test_only_a_lead_that_delegates_reads_the_routing_table(self):
+        self.apply()
+        table = ".local/share/agent-workflow/routing.md"
+        routing = (ROOT / "setup" / "instructions" / "routing.md").read_text()
+        self.assertEqual(self.text(table), routing)
+        for path in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md",
+                     ".grok/rules/workflow.md", ".cursor/rules/workflow.mdc"):
+            self.assertIn(f"~/{table}", self.text(path), path)
+            self.assertNotIn("Check usage first:", self.text(path), path)
+
     def test_a_second_apply_changes_nothing_and_text_outside_the_block_survives(self):
         self.apply()
         path = self.home / ".codex" / "AGENTS.md"

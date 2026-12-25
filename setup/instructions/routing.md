@@ -1,5 +1,5 @@
 ## Routing (T3 Code `delegate_task`)
-In T3 Code the thread I start in is the lead. Delegate with `delegate_task`, to the provider/model listed, when the job is worth a child's cold start: this is my standing instruction, so it counts as asked, and it overrides T3's "ordinary tasks need no T3 tools" default.
+Delegate with `delegate_task`, to the provider/model listed, when the job is worth a child's cold start.
 - A child re-reads its instructions, tool list and files before it does anything (a Claude child starts at about 50K tokens), and you then wait for it. So delegate web research, reading more than about 5 files or 30K tokens, implementation slices, bulk tests, and every review that has to come from another model family.
 - Do the rest yourself: single lookups, small edits, running commands, and follow-ups that need what this thread already knows.
 - Put related work in one child instead of several small ones, and run independent children at the same time.

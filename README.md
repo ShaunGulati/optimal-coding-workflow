@@ -11,14 +11,14 @@ My multi-agent coding setup on a MacBook Pro (M3 Pro, 18 GB): which tools I use,
 | Google AI Pro | Antigravity CLI (`agy`) | Large-repo exploration, long context, heavy slices (Gemini Helium) |
 | X subscription | Grok Build, Grok Build CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
 
-T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/instructions/routing.md](setup/instructions/routing.md) and is installed into every agent's global instructions.
+T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/instructions/routing.md](setup/instructions/routing.md) and is installed as its own file that only the lead reads, when it is about to delegate, so children don't load it.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `setup/` | Everything written to the Mac: `install.py`, `sandbox-policy.json`, `claude-tuning.json`. |
-| `setup/instructions/` | The one copy of each instruction: `shared.md` (every agent), `routing.md` (every agent), `context7.md`, and one file of extras per agent. |
+| `setup/instructions/` | The one copy of each instruction: `shared.md` and `routing-pointer.md` (every agent), `routing.md` (read by the lead on demand), `context7.md`, and one file of extras per agent. |
 | `scripts/` | Tools you run: `workflow.py` (`snapshot`, `check`, `status`, `updates`, `scan`) and `usage.py` (installed as `agent-usage`). |
 | `tools.json`, `snapshot.json` | What is tracked for updates, and which live files are recorded. |
 | `config/` | Snapshot of the live files. Never edited by hand. Secrets are redacted and the home path is written as `~`. |

@@ -5,12 +5,12 @@
     python3 setup/install.py apply   write it
 
 One command for every agent's instruction file (built from setup/instructions/),
-agent-usage, Grok CLI's compat switches, the sandbox (sandbox.py) and Claude's
+the routing table a lead reads before delegating, agent-usage, Grok CLI's compat switches, the sandbox (sandbox.py) and Claude's
 token settings (tune.py). A tool that is not installed is skipped.
 
 In an instruction file only the block between the workflow markers is managed;
 your own text around it stays. Each file is backed up once as <name>.bak-install.
-Grok's rules/context7.md and agent-usage are replaced whole. Nothing is written if
+Grok's rules/context7.md, the routing table and agent-usage are replaced whole. Nothing is written if
 sandbox.py finds a conflict.
 """
 import difflib
@@ -33,11 +33,11 @@ FRONTMATTER = "---\ndescription: Shared coding workflow\nalwaysApply: true\n---\
 
 # (tool folder, instruction file, parts from instructions/)
 TARGETS = [
-    (".claude", "CLAUDE.md", ["shared", "claude", "routing"]),
-    (".codex", "AGENTS.md", ["shared", "routing", "codex"]),
-    (".gemini", "GEMINI.md", ["shared", "routing", "antigravity"]),
-    (".grok", "rules/workflow.md", ["shared", "routing", "grok-cli"]),
-    (".cursor", "rules/workflow.mdc", ["shared", "routing"]),  # Grok Build
+    (".claude", "CLAUDE.md", ["shared", "claude", "routing-pointer"]),
+    (".codex", "AGENTS.md", ["shared", "routing-pointer", "codex"]),
+    (".gemini", "GEMINI.md", ["shared", "routing-pointer", "antigravity"]),
+    (".grok", "rules/workflow.md", ["shared", "routing-pointer", "grok-cli"]),
+    (".cursor", "rules/workflow.mdc", ["shared", "routing-pointer"]),  # Grok Build
 ]
 
 # A section runs to the next heading or marker, so the owner's own subsections survive.
@@ -111,6 +111,8 @@ def plan():
         missing = [table for table in tables if table.splitlines()[0].strip("[]").split(".")[1] not in present]
         if missing:
             out[config] = text + "".join(f"\n{table}\n" for table in missing)
+    # Kept out of the instruction files so that delegated children do not load it.
+    out[path_of(".local", "share", "agent-workflow", "routing.md")] = source("routing.md")
     out[path_of(".local", "bin", "agent-usage")] = read(os.path.join(HERE, "..", "scripts", "usage.py"))
     usage = path_of(".local", "bin", "agent-usage")
     unrunnable = os.path.exists(usage) and not os.access(usage, os.X_OK)
