@@ -22,13 +22,11 @@
     "code.claude.com"
   ],
   "outside_sandbox": [
-    "gh *", "git push *", "git pull *", "git fetch *", "git ls-remote *",
-    "uv run pytest *"
+    "gh *", "git push *", "git pull *", "git fetch *", "git ls-remote *"
   ],
   "outside_sandbox_ask_first": [
     "python3 setup/install.py apply", "brew install *", "brew upgrade *", "npm install -g *",
-    "npm i -g *", "git checkout *", "git switch *", "git merge *", "git rebase *", "git cherry-pick *",
-    "git submodule *", "git worktree *"
+    "npm i -g *"
   ],
   "ask_first": [
     "rm -r *", "rm -R *", "rm -rf *", "rm -fr *", "rm --recursive *", "find * -delete*", "sudo *", "diskutil *",
