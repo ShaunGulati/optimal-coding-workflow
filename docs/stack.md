@@ -7,7 +7,7 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 |---|---|---|---|---|
 | Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.358 | update available |
 | Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.180.0 | update available |
-| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261224.6733 | update available |
+| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261225.6787 | update available |
 | Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.4 | update available |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.35.11 | 3.36.4 | update available |
@@ -16,7 +16,7 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 | Sandbox Runtime (srt) | Seatbelt sandbox for agent shells | 0.0.84 | 0.0.84 |  |
 | pstack plugin | Skills: poteto-mode, arenas, swarms, per-role models | 0.15.51 | 0.15.51 |  |
 | Matt Pocock skills | Skills: grilling, tdd, to-spec, code-review, diagnosing-bugs | 1.3.1 | 1.3.2 | update available |
-| Context7 MCP | Current library docs for every agent | - | 4.9.19 |  |
+| Context7 MCP | Current library docs for every agent | - | 4.9.20 |  |
 | Anthropic models | New-model alert | - | 18 models |  |
 | OpenAI models | New-model alert | - | 34 models |  |
 | xAI models | New-model alert | - | 11 models |  |
@@ -46,7 +46,7 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 | npm | JavaScript packages | 10.9.3 | 12.2.3 | update available |
 | Corepack | Package manager shims | 0.33.0 | 0.37.0 | update available |
 | markdownlint-cli | Markdown lint | 0.48.0 | 0.50.1 | update available |
-| ctx7 | Context7 CLI | 0.13.6 | 0.13.8 | update available |
+| ctx7 | Context7 CLI | 0.13.6 | 0.13.9 | update available |
 | Rust toolchain | rustc and cargo | 1.98.0 | 1.101.0 | update available |
 | rustup | Rust toolchain manager | 1.29.0 | 1.29.4 | update available |
 | cargo-deny | Dependency audit | 0.22.3 | 0.22.3 |  |
@@ -54,11 +54,11 @@ Mac versions recorded 2026-12-21; latest versions checked daily by the `check-up
 | Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
 | Google Agents CLI | ADK agent projects | 1.3.1 | 1.19.0 | update available |
 | macOS | Operating system | 27.2.1 | 27.3.1 | update available |
-| Claude desktop | Desktop app | 19.39161.7 | 19.56994.1 | update available |
+| Claude desktop | Desktop app | 19.39161.7 | 20.3155.1 | update available |
 | Docker Desktop | Containers | 4.57.0 | 4.103.0 | update available |
 | kitty | Terminal | 0.37.0 | 0.51.1 | update available |
 | GitHub Desktop | Git GUI | 3.5.2 | 4.0.1 | update available |
-| Ollama | Local models | 0.40.23 | 0.40.25 | update available |
+| Ollama | Local models | 0.40.23 | 0.40.26 | update available |
 | Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
 | origin-apps plugin | Claude Code plugin | 2026.12.20 | 2026.09.30-0390402 |  |
 | lua-lsp plugin | Claude Code plugin | 2026.08.08 | 2026.11.06-cb421c8 | update available |

@@ -1,181 +1,181 @@
 {
   "antigravity-cli": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-24",
     "version": "1.6.4"
   },
   "antigravity-models": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "gemini-helium"
   },
   "antigravity-sdk-plugin": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2026.11.12-313e097"
   },
   "azure-cli": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2.94.1"
   },
   "brew": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "7.0.22"
   },
   "cargo-deny": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.22.3"
   },
   "cargo-tarpaulin": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.39.0"
   },
   "chrome": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "159.0.8154.113"
   },
   "claude-code": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-24",
     "version": "2.1.358"
   },
   "claude-desktop": {
-    "checked": "2026-12-24",
-    "seen": "2026-12-23",
-    "version": "19.56994.1"
+    "checked": "2026-12-25",
+    "seen": "2026-12-25",
+    "version": "20.3155.1"
   },
   "codex": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-23",
     "version": "0.180.0"
   },
   "context7": {
-    "checked": "2026-12-24",
-    "seen": "2026-12-22",
-    "version": "4.9.19"
+    "checked": "2026-12-25",
+    "seen": "2026-12-25",
+    "version": "4.9.20"
   },
   "corepack": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.37.0"
   },
   "ctx7": {
-    "checked": "2026-12-24",
-    "seen": "2026-12-22",
-    "version": "0.13.8"
+    "checked": "2026-12-25",
+    "seen": "2026-12-25",
+    "version": "0.13.9"
   },
   "docker-desktop": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "4.103.0"
   },
   "fd": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "10.5.2"
   },
   "find-skills": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-22",
     "version": "2026.12.22-d466dd7"
   },
   "gh": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2.108.0"
   },
   "git": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2.98.0"
   },
   "git-lfs": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "3.8.1"
   },
   "github-desktop": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "4.0.1"
   },
   "google-agents-cli": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-23",
     "version": "1.19.0"
   },
   "graphviz": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "16.1.2"
   },
   "grok-bot": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-24",
     "version": "1.15.1"
   },
   "grok-build": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-23",
     "version": "3.36.4"
   },
   "grok-cli": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-22",
     "version": "2.0.25"
   },
   "jq": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "1.8.2"
   },
   "kitty": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.51.1"
   },
   "lazygit": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.68.0"
   },
   "lua-lsp": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2026.11.06-cb421c8"
   },
   "macOS": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-23",
     "version": "27.3.1"
   },
   "markdownlint-cli": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.50.1"
   },
   "mattpocock-skills": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "1.3.2"
   },
   "maven": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "3.10.3"
   },
   "mcpdoc": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.0.10"
   },
   "models-anthropic": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "ids": [
       "claude-fable-5",
       "claude-fable-5-1",
@@ -199,7 +199,7 @@
     "seen": "2026-12-21"
   },
   "models-cursor": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "ids": [
       "Composer 2.5",
       "Grok 4.5",
@@ -210,7 +210,7 @@
     "seen": "2026-12-21"
   },
   "models-google": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "ids": [
       "deep-research-max-preview-04-2026",
       "deep-research-preview-04-2026",
@@ -253,7 +253,7 @@
     "seen": "2026-12-21"
   },
   "models-openai": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "ids": [
       "gpt-4.1",
       "gpt-4.1-mini",
@@ -293,7 +293,7 @@
     "seen": "2026-12-21"
   },
   "models-xai": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "ids": [
       "grok-4.20-0309-non-reasoning",
       "grok-4.20-0309-reasoning",
@@ -310,112 +310,112 @@
     "seen": "2026-12-21"
   },
   "neovim": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.13.0"
   },
   "node": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "22.24.0"
   },
   "node-brew": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "26.15.1"
   },
   "npm": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "12.2.3"
   },
   "ollama": {
-    "checked": "2026-12-24",
-    "seen": "2026-12-21",
-    "version": "0.40.25"
+    "checked": "2026-12-25",
+    "seen": "2026-12-25",
+    "version": "0.40.26"
   },
   "origin-apps": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2026.09.30-0390402"
   },
   "pandoc": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "3.15"
   },
   "pnpm": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "12.30.1"
   },
   "powershell": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "7.7.1"
   },
   "pstack": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.15.51"
   },
   "pyenv": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2.9.1"
   },
   "python3": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "3.13.18"
   },
   "ripgrep": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "16.0.0"
   },
   "rojo": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "7.8.1"
   },
   "rust": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-24",
     "version": "1.101.0"
   },
   "rustup": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "1.29.4"
   },
   "srt": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.0.84"
   },
   "swift-lsp": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2026.11.06-cb421c8"
   },
   "t3code": {
-    "checked": "2026-12-24",
-    "seen": "2026-12-24",
-    "version": "0.1.18-nightly.20261224.6733"
+    "checked": "2026-12-25",
+    "seen": "2026-12-25",
+    "version": "0.1.18-nightly.20261225.6787"
   },
   "typescript-lsp": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "2026.11.06-cb421c8"
   },
   "uv": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "0.14.0"
   },
   "yarn": {
-    "checked": "2026-12-24",
+    "checked": "2026-12-25",
     "seen": "2026-12-21",
     "version": "1.22.22"
   }
