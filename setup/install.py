@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
-"""Install the workflow on this Mac.
+"""Install the workflow on this Mac or Linux machine.
 
     python3 setup/install.py check   show what would change (exit 1 if anything)
     python3 setup/install.py apply   write it
 
 One command for every agent's instruction file (built from setup/instructions/),
-agent-usage, Grok CLI's compat switches, the sandbox (sandbox.py) and Claude's
-token settings (tune.py). A tool that is not installed is skipped.
+the routing table and orchestrator playbooks a lead loads on demand, agent-usage, agent-playbook,
+the launchd job that copies usage figures where every sandbox can read them,
+Grok CLI's compat switches, the sandbox (sandbox.py) and Claude's token settings (tune.py).
+A tool that is not installed is skipped, and so is the sandbox anywhere but macOS.
 
 In an instruction file only the block between the workflow markers is managed;
 your own text around it stays. Each file is backed up once as <name>.bak-install.
-Grok's rules/context7.md and agent-usage are replaced whole. Nothing is written if
-sandbox.py finds a conflict.
+Grok's rules/context7.md, the routing table, orchestrator playbooks, agent-usage and agent-playbook
+are replaced whole. Nothing is written if sandbox.py finds a conflict.
 """
 import difflib
 import os
+import plistlib
 import re
 import shutil
 import subprocess
 import sys
 import tomllib
 
-from sandbox import Conflict, managed_span, path_of, read, write
+from sandbox import Conflict, managed_span, path_of, platform, read, write
 from sandbox import plan as sandbox_plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,12 +36,15 @@ FRONTMATTER = "---\ndescription: Shared coding workflow\nalwaysApply: true\n---\
 
 # (tool folder, instruction file, parts from instructions/)
 TARGETS = [
-    (".claude", "CLAUDE.md", ["shared", "claude", "routing"]),
-    (".codex", "AGENTS.md", ["shared", "routing", "codex"]),
-    (".gemini", "GEMINI.md", ["shared", "routing", "antigravity"]),
-    (".grok", "rules/workflow.md", ["shared", "routing", "grok-cli"]),
-    (".cursor", "rules/workflow.mdc", ["shared", "routing"]),  # Grok Build
+    (".claude", "CLAUDE.md", ["shared", "claude", "routing-pointer"]),
+    (".codex", "AGENTS.md", ["shared", "routing-pointer", "codex"]),
+    (".gemini", "GEMINI.md", ["shared", "routing-pointer", "antigravity"]),
+    (".grok", "rules/workflow.md", ["shared", "routing-pointer", "grok-cli"]),
+    (".cursor", "rules/workflow.mdc", ["shared", "routing-pointer"]),  # Grok Build
 ]
+
+# Antigravity's terminal cannot open T3's caches, so this job copies the figures out.
+JOB = "local.agent-usage"
 
 # A section runs to the next heading or marker, so the owner's own subsections survive.
 BOUNDARY = re.compile(r"(#{1,6} |<!--)")
@@ -111,10 +117,46 @@ def plan():
         missing = [table for table in tables if table.splitlines()[0].strip("[]").split(".")[1] not in present]
         if missing:
             out[config] = text + "".join(f"\n{table}\n" for table in missing)
+    # Kept out of the instruction files so that delegated children do not load them.
+    share = path_of(".local", "share", "agent-workflow")
+    for name in ("routing.md", "playbook-ultracode.md", "playbook-persistent.md"):
+        out[os.path.join(share, name)] = source(name)
     out[path_of(".local", "bin", "agent-usage")] = read(os.path.join(HERE, "..", "scripts", "usage.py"))
-    usage = path_of(".local", "bin", "agent-usage")
-    unrunnable = os.path.exists(usage) and not os.access(usage, os.X_OK)
-    return {path: text for path, text in out.items() if text != read(path) or (path == usage and unrunnable)}
+    out[path_of(".local", "bin", "agent-playbook")] = read(os.path.join(HERE, "..", "scripts", "playbook.py"))
+    if platform() == "darwin" and os.path.isdir(path_of(".gemini")):
+        out[job_path()] = job()
+    executables = {path_of(".local", "bin", "agent-usage"), path_of(".local", "bin", "agent-playbook")}
+    return {
+        path: text
+        for path, text in out.items()
+        if text != read(path) or (path in executables and os.path.exists(path) and not os.access(path, os.X_OK))
+    }
+
+
+def job_path():
+    return path_of("Library", "LaunchAgents", f"{JOB}.plist")
+
+
+def job():
+    return plistlib.dumps({
+        "Label": JOB,
+        "ProgramArguments": ["/usr/bin/python3", path_of(".local", "bin", "agent-usage"), "--export"],
+        "RunAtLoad": True,
+        "StartInterval": 60,
+    }).decode()
+
+
+def load_job(changed):
+    """Start the job, or restart it when its definition changed. Not under a test home."""
+    if os.environ.get("TARGET_HOME") or not os.path.exists(job_path()):
+        return 0
+    domain = f"gui/{os.getuid()}"
+    loaded = subprocess.run(["launchctl", "print", f"{domain}/{JOB}"], capture_output=True).returncode == 0
+    if loaded and not changed:
+        return 0
+    if loaded:
+        subprocess.run(["launchctl", "bootout", f"{domain}/{JOB}"])
+    return int(subprocess.run(["launchctl", "bootstrap", domain, job_path()]).returncode != 0)
 
 
 def dropped(old, new):
@@ -146,10 +188,12 @@ def main(argv):
             for line in dropped(read(path), text):
                 print(f"removed from {path} (kept in the backup): {line}")
         write(path, text)
-        if path.endswith("agent-usage"):
+        if path.endswith(("agent-usage", "agent-playbook")):
             os.chmod(path, 0o755)
         print(f"updated: {path}")
     failed = 1 if changes and argv == ["check"] else 0
+    if argv == ["apply"] and platform() == "darwin":
+        failed |= load_job(job_path() in changes)
     sys.stdout.flush()
     for script in ("sandbox.py", "tune.py"):
         failed |= subprocess.run([sys.executable, os.path.join(HERE, script), *argv]).returncode

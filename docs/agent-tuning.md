@@ -27,7 +27,7 @@ So the levers are, in order: start a fresh thread per slice, delegate only work 
 - Audit: `/doctor prompt-audit` for instruction files, `/doctor` for setup, `/skill-doctor` for skill cost, `/usage` and `/context all` for tokens. `/claude-api prompt-audit` is for apps that call the API.
 - Effort: start at `medium`. Anthropic says to work directly on simple tasks instead of delegating them.
 - The Opus 5.6 prompt lines in Anthropic's guide are for API apps. Claude Code doesn't need them, so they are not in `CLAUDE.md`.
-- Set by `setup/tune.py` (run by `setup/install.py`): compact at 200K instead of about 400K; `medium` effort; no skills or plugins synced from claude.ai (they still work on claude.ai); the Google ADK skills listed by name only.
+- Set by `setup/tune.py` (run by `setup/install.py`): compact at 200K instead of about 400K (T3 logs observed an effective `compactThr` of 167K on Claude 5.6); `medium` effort; no skills or plugins synced from claude.ai (they still work on claude.ai); the Google ADK skills listed by name only.
 
 ## Codex (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna)
 

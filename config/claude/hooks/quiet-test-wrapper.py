@@ -32,7 +32,7 @@ VERBOSE_RUNNER = re.compile(
 )
 # Commands that stream forever or opted out with a "# raw" comment.
 SKIP = re.compile(r"(--watch\b|\bwatch\b|run-quiet|#\s*raw\b)")
-# Listed in sandbox-policy.json's outside_sandbox. A rewritten command would no
+# Excluded from the sandbox in the settings of projects that need it. A rewritten command would no
 # longer match that entry, so it would stay sandboxed (where torch aborts).
 UNSANDBOXED = re.compile(r"^\s*uv\s+run\s+pytest\b")
 

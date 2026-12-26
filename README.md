@@ -11,15 +11,15 @@ My multi-agent coding setup on a MacBook Pro (M3 Pro, 18 GB): which tools I use,
 | Google AI Pro | Antigravity CLI (`agy`) | Large-repo exploration, long context, heavy slices (Gemini Helium) |
 | X subscription | Grok Build, Grok Build CLI, Grok Bot | Live web/X research (`grok-4.7`), scaffolding (`composer-2.5`), lid-closed ops |
 
-T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/instructions/routing.md](setup/instructions/routing.md) and is installed into every agent's global instructions.
+T3 Code is the cockpit. The thread I start in is the lead, and it hands work to the others with `delegate_task`. The routing table lives in [setup/instructions/routing.md](setup/instructions/routing.md) and is installed as its own file that only the lead reads, when it is about to delegate, so children don't load it.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `setup/` | Everything written to the Mac: `install.py`, `sandbox-policy.json`, `claude-tuning.json`. |
-| `setup/instructions/` | The one copy of each instruction: `shared.md` (every agent), `routing.md` (every agent), `context7.md`, and one file of extras per agent. |
-| `scripts/` | Tools you run: `workflow.py` (`snapshot`, `check`, `status`, `updates`, `scan`) and `usage.py` (installed as `agent-usage`). |
+| `setup/instructions/` | The one copy of each instruction: `shared.md` and `routing-pointer.md` (every agent), `routing.md`, `playbook-ultracode.md` and `playbook-persistent.md` (loaded by the lead on demand), `context7.md`, and one file of extras per agent. |
+| `scripts/` | Tools you run: `workflow.py` (`snapshot`, `check`, `status`, `updates`, `scan`), `usage.py` (installed as `agent-usage`) and `playbook.py` (installed as `agent-playbook`). |
 | `tools.json`, `snapshot.json` | What is tracked for updates, and which live files are recorded. |
 | `config/` | Snapshot of the live files. Never edited by hand. Secrets are redacted and the home path is written as `~`. |
 | `state/` | Installed versions, latest versions seen, and the model ids each CLI listed. |
@@ -37,7 +37,7 @@ python3 setup/install.py apply
 python3 scripts/workflow.py snapshot
 ```
 
-`install.py` covers instruction files, `agent-usage`, the sandbox and Claude's token settings. In an instruction file it only rewrites the block between `<!-- workflow: ... -->` and `<!-- /workflow -->`; your own text around it stays.
+`install.py` covers instruction files, `agent-usage`, `agent-playbook`, the orchestrator playbooks, the sandbox and Claude's token settings. In an instruction file it only rewrites the block between `<!-- workflow: ... -->` and `<!-- /workflow -->`; your own text around it stays.
 
 ## Skills
 
@@ -61,12 +61,28 @@ To see what's out of date: `python3 scripts/workflow.py status`. To get the comm
 `agent-usage` (`scripts/usage.py`, installed to `~/.local/bin` by `setup/install.py`) shows how much of each subscription is left, from T3 Code's provider caches in `${T3_HOME:-~/.t3}/caches`. The routing rules run it before each delegation.
 
 ```bash
-agent-usage                                  # remaining % per provider, each window's reset time, cache age
+agent-usage                                  # % left per window, which one limits each provider, resets, cache age
 agent-usage --need medium                    # adds ok/low; exit 1 if no provider is ok
-agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 unknown or stale
+agent-usage --provider cursor --need large   # exit 0 ok, 1 low, 2 no trustworthy figure
 ```
 
+Antigravity's terminal cannot open T3's caches, so `install.py` also loads a launchd job (`local.agent-usage`) that copies the figures, without account data, to `~/.cache/agent-usage` every minute. A row read from there ends in `copy`.
+
 `small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale and never counts as `ok`.
+
+Grok Build's row may be inaccurate and still needs testing: it repeats what T3 reports, but has not been compared with Grok Build's own usage figures, and reading it from inside Grok Build's sandbox is untested.
+
+## Orchestrator playbooks
+
+`agent-playbook` (`scripts/playbook.py`, installed to `~/.local/bin` by `setup/install.py`) deterministically prints the matching orchestrator playbook for an autonomous multi-slice build: `playbook-ultracode.md` for Claude models/providers and `playbook-persistent.md` for GPT/Codex models/providers.
+
+```bash
+agent-playbook                              # auto-detect from environment
+agent-playbook --model claude-opus-5-6      # prints ultracode playbook
+agent-playbook --provider codex --which     # prints 'persistent'
+```
+
+Both cap concurrency for this M3 Pro (18 GB) at 4 subagents total (2 heavy builds/tests at once, 2 per provider when headroom is below 40%) and stop after 3 distinct failed approaches or a 5-hour limit hit.
 
 ## Token settings
 

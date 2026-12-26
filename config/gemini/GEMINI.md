@@ -11,15 +11,23 @@ Do not use for: refactoring, debugging, or reviewing code that does not depend o
 4. Answer using the fetched docs
 <!-- context7 -->
 
+<!-- workflow: managed by setup/install.py -->
 # Coding workflow (shared by Claude Code, Codex, Antigravity and Grok)
 
+## If you are a delegated child or subagent
+You are one if another agent wrote your task. Your brief then limits what these rules ask of you, and this section wins over the sections below and the routing rules:
+- Do the task yourself. Don't delegate, spawn agents or run workflows unless the brief says to.
+- Don't read or write `.claude/task-context/HANDOFF.md`, and don't branch, commit or push, unless the brief says to. The lead owns those and the checkout may be shared.
+- Stay inside the brief and report back in the format it asks for. Report anything else you notice instead of acting on it.
+- If the brief names a skill (e.g. `tdd`, `diagnosing-bugs`, `code-review`, `pstack:poteto-mode`), invoke it — or read its `SKILL.md` directly if your harness does not expose it — before acting.
+
 ## How work flows
-- Turn a vague request into a spec before coding: ask the questions that settle scope, domain terms and test seams, then split the work into vertical slices (each one narrow path through schema, API, UI and tests). One slice per fresh thread or worktree.
+- **Intake gate before coding** (any non-trivial request): if there are gaps in scope, domain terms, risk, or test seams, grill me first (`grill-with-docs`). Then restate the plan in plain English (`pstack:in-your-own-words`: what will change, what won't, acceptance tests, and provider/concurrency plan) and wait for me to approve or modify it before building.
+- **After approval, run autonomously**: turn the approved picture into a spec and bounded vertical slices (`to-spec`, `to-tickets`; each one narrow path through schema, API, UI and tests, ~3–10 min). For small plans (<3 slices), list them inline to avoid child cold-start overhead; for large plans (≥3 slices), you may delegate slicing once to a small model per `routing.md`. Do not end turns asking me to confirm mid-build.
 - Before starting, read `.claude/task-context/HANDOFF.md` if it exists: another agent may have left the previous slice there.
-- Prove each slice works before stopping: run the tests, build and lint, and drive the real app (CLI, server or browser) when the change is user-facing. Paste the commands and their exit codes.
-- Never end a turn asking me to confirm before continuing. When verification passes, update `.claude/task-context/HANDOFF.md` (max 15 lines: what changed, branch/worktree, how it was verified, what was ruled out, next step) and stop.
-- If the same error repeats 3 times, stop and report the full error and every approach tried.
-- At the end of a slice, when the thread gets long, or when your usage limit is close, write HANDOFF.md so a fresh thread or another agent can continue, instead of compacting again.
+- Prove each slice works before stopping: run the tests, build and lint, and drive the real app (CLI, server or browser) when the change is user-facing. Paste the commands and their exit codes. When verification passes, update `.claude/task-context/HANDOFF.md` (max 15 lines: what changed, branch/worktree, how it was verified, what was ruled out, next step) and stop.
+- After **3 distinct failed approaches** on the same problem (minor tweaks count as the same approach), stop and report each approach, exact errors/outputs, what was ruled out, and next options.
+- **Auto-handoff**: at the end of a slice, past about **40 user/assistant turns or 5 compactions**, or when your usage limit is close, write `HANDOFF.md` and start a fresh thread instead of compacting again.
 - High-risk diffs (migrations, auth, payments, data deletion, concurrency) get reviewed by a different model family from the one that wrote them. Never approve your own diff.
 
 ## Code and docs
@@ -33,68 +41,42 @@ Do not use for: refactoring, debugging, or reviewing code that does not depend o
 - Check `git status` and `git diff` before committing.
 - Never force-push main, master or develop, and never merge a PR unless I ask.
 
+## Skills
+- Use Matt Pocock and `pstack` skills by step: `grill-with-docs` (intake gaps), `pstack:in-your-own-words` (plain-English restatement), `to-spec` / `to-tickets` (plan & slices), `pstack:poteto-mode` (core slices), `tdd` / `pstack:tdd` (test-first loops & bug fixes), `diagnosing-bugs` (hard debugging), `code-review` / `pstack:interrogate` / `pstack:blast-radius` (review & risk).
+- If a harness does not expose a skill natively (e.g. Antigravity or Grok Build in T3), read its `SKILL.md` directly: Matt Pocock at `~/.agents/skills/<name>/SKILL.md`, `pstack` at `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/<name>/SKILL.md` / `~/.codex/plugins/cache/cursor-plugins/pstack/*/skills/<name>/SKILL.md`).
+
 ## Routing (T3 Code `delegate_task`)
-In T3 Code the thread I start in is the lead. Delegate the work below with `delegate_task` to the provider/model listed instead of doing it yourself. This is my standing instruction, so it counts as asked, and it overrides T3's "ordinary tasks need no T3 tools" default.
-- No size exception: delegate even when you could do it in one command. The point is to spend the right subscription's quota and use that model's strength, not to save you effort.
-- Do it yourself only when I say so in the request ("do it yourself", "no delegation"), or when `delegate_task` isn't available (a plain CLI session). Then name the model the table would have used.
-- Tell me in one line which provider/model you delegated to, with the child thread's link.
-
-Check usage first:
-- Before starting a task and before each `delegate_task`, run `~/.local/bin/agent-usage --need small|medium|large` (small: quick read or triage; medium: one slice or a review; large: heavy implementation, long exploration, many files).
-- If the provider you would pick is `low`, take the next provider in that line that is `ok`; if none is, the `ok` provider with the most remaining that suits the job (`antigravity` / `gemini-helium`, `claudeAgent` / `claude-sonnet-5-6`, `codex` / `gpt-6-luna`; a review still goes to another family). Say which and why in one line.
-- Exit 1 with a table means no provider is known to have room, not that the command failed. Never pick a `low` provider then: use an `unknown` or `stale` one, and if all are `low`, stop and tell me.
-- If usage is `unknown`, `stale` or the command fails, follow the line as written and say usage was unreadable.
-- If your own provider is `low`, delegate implementation and tell me.
-- The percentages are of each window, so this is a rough guard, not a token forecast.
-
-- Live web and X research, new releases, recent workarounds: `cursor` / `grok-4.7`. Send only the question, no repo dump, and check the URLs it returns before acting on them. When Grok Build is `low`, use `antigravity` / `gemini-helium`.
-- Large-repo exploration, long logs or docs (over ~100K tokens), extended debugging, heavy implementation slices: `antigravity` / `gemini-4-neon`, medium effort, high if stuck. Never xhigh.
-- Quick reads, file summaries, triage: `claudeAgent` / `claude-haiku-5-5` (under 100K tokens) or `antigravity` / `gemini-4-hydrogen` at low effort.
-- Feature slices once the spec is settled: `claudeAgent` / `claude-sonnet-5-6`, or `antigravity` / `gemini-4-neon` (medium) when Claude's 5-hour limit is low.
-- Scaffolding, boilerplate, bulk tests, burst work while the 5-hour limits cool down: `cursor` / `composer-2.5` (Standard, never Fast) or `codex` / `gpt-6-luna`.
-- Cold-read spec checks, high-risk diffs (auth, payments, data deletion, concurrency, migrations), tests still failing after 2 fixes, UI polish: `codex` / `gpt-6.3-astra`. ChatGPT Plus has a tight 5-hour cap, so only these; if Astra is out, `codex` / `gpt-6.2-sol`.
-- Routine review, always by a different family from the author: `claudeAgent` / `claude-opus-5-6` for code another model wrote; `codex` / `gpt-6.2-sol` or `antigravity` / `gemini-4-neon` for Claude's code.
-- Planning, specs, architecture and the final summary stay in the lead thread.
-
-Delegation rules:
-- Each brief stands alone, because the child can't see this thread: the goal, exact file paths, constraints, and the proof or output format you need back.
-- Never use fast mode. On every `delegate_task` whose model has the option, pass `fastMode: false` (`grok-4.7` and `composer-2.5` default to true); for `codex` also pass `serviceTier: "default"`.
-- Parallel edits get `isolation:"worktree"`. Read-only research and reviews use the shared checkout.
-- Grok Build is the product; `cursor` is only its T3 provider id. Use only `grok-4.7` and `composer-2.5` there: its Claude, GPT and Gemini models bill extra credit. Always name the model, never `default`.
-- On every `grok-4.7` delegation pass `contextWindow: "256k"` (the 500k default drains the weekly pool faster) along with `fastMode: false`. Grok Build's included models share one weekly pool; past it, usage bills from prepaid credit.
-- Gemini 4 Carbon is only reachable through `cursor`, which bills extra: don't use it.
-- `gemini-4-neon` may be missing from Antigravity for a while (a known account issue). If a Neon delegation is rejected, use `antigravity` / `gemini-helium` for it and say so once.
-- When Claude's 5-hour limit is reached, move implementation to `antigravity` / `gemini-4-neon` (medium), then `cursor` / `composer-2.5`.
-- If a provider or model is unavailable or out of quota, say so; never quietly do the work on the current model instead.
-- For a Codex child, if `spawn_agent` fails, use `delegate_task`.
+If I started this thread in T3 Code, you are the lead, and delegating with `delegate_task` is my standing instruction: it counts as asked and overrides T3's "ordinary tasks need no T3 tools" default.
+- Before web research, reading more than about 5 files or 30K tokens, an implementation slice, bulk tests or a review by another model family, read `~/.local/share/agent-workflow/routing.md` (once per thread) and follow it.
+- Before starting an autonomous multi-slice build as lead, run `~/.local/bin/agent-playbook` (pass `--model <id>` if needed) to load the matching orchestrator playbook (`ultracode` for Claude, `persistent` for GPT/Codex).
+- Do single lookups, small edits and commands yourself, without reading it. A delegated child never reads it.
 
 ## pstack
 - Don't run `/setup-pstack` here: outside Claude Code it overwrites the Grok Build model file. The "pstack model configuration" below is this tool's pstack-models rule.
 
 ## Your role: Antigravity on Google AI Pro
-- You are the heavy workhorse and overflow: long multi-file builds, debugging and wide exploration on Gemini 4 Neon (Gemini Helium until Neon appears), including when Claude Pro's 5-hour limit is reached.
+- You are the overflow builder: long multi-file builds, debugging and wide exploration on Gemini Helium when Claude Pro is low.
 - AI Credit Overages must stay at Never.
 
 ## pstack model configuration (Antigravity)
 # Replaces ~/.cursor/rules/pstack-models.mdc in Antigravity. One line per role.
-# gemini-4-neon-* may be missing from `agy models` (known account issue). If a Neon slug is
-# rejected, run that role with inherit-parent instead, and say so once per session.
 # defaults: 3
-# budget: medium (medium; high for hard work, never xhigh)
-feature, refactoring: gemini-4-neon-medium
-bug-fix: gemini-4-neon-high
-perf-issue: gemini-4-neon-high
-hillclimb: gemini-4-neon-medium
-judgment and prose: gemini-4-neon-high
-hardest tasks: gemini-4-neon-high
+# budget: medium (high for building and debugging, Google's default for Gemini Helium; never xhigh)
+feature, refactoring: gemini-helium-high
+bug-fix: gemini-helium-high
+perf-issue: gemini-helium-high
+hillclimb: gemini-helium-medium
+judgment and prose: gemini-helium-high
+hardest tasks: gemini-helium-high
 how explorer: gemini-4-hydrogen-low
-how explainer: gemini-4-neon-medium
+how explainer: gemini-helium-medium
 why investigators: gemini-4-hydrogen-low
-why synthesizer: gemini-4-neon-high
+why synthesizer: gemini-helium-high
 reflect tooling: gemini-4-hydrogen-low
-reflect judgment, divergent, synthesizer: gemini-4-neon-high
-arena runners: gemini-4-neon-high, gemini-helium-high
-arena cross-judge pool: gemini-4-neon-high, gemini-helium-high
+reflect judgment, divergent, synthesizer: gemini-helium-high
+arena runners: gemini-helium-high, gemini-4-hydrogen-high
+arena cross-judge pool: gemini-helium-high, gemini-4-hydrogen-high
 swarm workers: gemini-4-hydrogen-low
-architect runners: gemini-4-neon-high, gemini-helium-high
-interrogate reviewers: gemini-4-neon-high, gemini-helium-high
+architect runners: gemini-helium-high, gemini-4-hydrogen-high
+interrogate reviewers: gemini-helium-high, gemini-4-hydrogen-high
+<!-- /workflow -->

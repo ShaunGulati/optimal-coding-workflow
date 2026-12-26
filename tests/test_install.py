@@ -1,4 +1,5 @@
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -63,8 +64,9 @@ class Install(unittest.TestCase):
         (self.home / ".claude" / "CLAUDE.md").write_text(OLD_CLAUDE)
         (self.home / ".gemini" / "GEMINI.md").write_text(OLD_GEMINI)
 
-    def run_install(self, command):
-        env = {**os.environ, "TARGET_HOME": str(self.home), "PYTHONDONTWRITEBYTECODE": "1"}
+    def run_install(self, command, platform="darwin"):
+        env = {**os.environ, "TARGET_HOME": str(self.home), "TARGET_PLATFORM": platform,
+               "PYTHONDONTWRITEBYTECODE": "1"}
         return subprocess.run([sys.executable, str(ROOT / "setup" / "install.py"), command],
                               env=env, capture_output=True, text=True)
 
@@ -74,6 +76,41 @@ class Install(unittest.TestCase):
     def apply(self):
         result = self.run_install("apply")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_linux_installs_instructions_and_scripts_without_the_mac_sandbox(self):
+        shutil.rmtree(self.home / ".cursor")
+        check = self.run_install("check", platform="linux")
+        self.assertEqual(check.returncode, 1, check.stdout + check.stderr)
+        self.assertIn(f"differs: {self.home}/.codex/AGENTS.md", check.stdout)
+        result = self.run_install("apply", platform="linux")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("sandbox skipped on linux", result.stdout)
+        shared = (ROOT / "setup" / "instructions" / "shared.md").read_text().strip()
+        for path in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md", ".grok/rules/workflow.md"):
+            self.assertIn(shared, self.text(path), path)
+        for name in ("routing.md", "playbook-ultracode.md", "playbook-persistent.md"):
+            self.assertTrue((self.home / ".local/share/agent-workflow" / name).is_file(), name)
+        for name in ("agent-usage", "agent-playbook"):
+            self.assertTrue(os.access(self.home / ".local/bin" / name, os.X_OK), name)
+        self.assertNotIn("macOS sandbox", self.text(".claude/CLAUDE.md"))
+        self.assertNotIn("sandbox", self.text(".claude/settings.json"))
+        for path in (".codex/config.toml", ".codex/rules/shared.rules", ".grok/sandbox.toml", ".cursor"):
+            self.assertFalse((self.home / path).exists(), path)
+        again = self.run_install("check", platform="linux")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+
+    def test_linux_is_not_stopped_by_a_mac_sandbox_conflict(self):
+        path = self.home / ".claude" / "CLAUDE.md"
+        path.write_text("## Commands and permissions\n- my own\n")
+        result = self.run_install("apply", platform="linux")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("## Commands and permissions\n- my own\n", path.read_text())
+        self.assertTrue((self.home / ".codex" / "AGENTS.md").exists())
+
+    def test_mac_still_gets_the_sandbox(self):
+        self.apply()
+        self.assertIn("Bash runs in the macOS sandbox", self.text(".claude/CLAUDE.md"))
+        self.assertIn('default_permissions = "shared"', self.text(".codex/config.toml"))
 
     def test_old_sections_become_one_block_and_the_owners_text_stays(self):
         self.apply()
@@ -99,6 +136,25 @@ class Install(unittest.TestCase):
         self.assertTrue(self.text(".cursor/rules/workflow.mdc").startswith("---\n"))
         self.assertIn("[compat.claude]", self.text(".grok/config.toml"))
         self.assertTrue(os.access(self.home / ".local/bin/agent-usage", os.X_OK))
+
+    def test_only_a_lead_that_delegates_reads_the_routing_table(self):
+        self.apply()
+        table = ".local/share/agent-workflow/routing.md"
+        routing = (ROOT / "setup" / "instructions" / "routing.md").read_text()
+        self.assertEqual(self.text(table), routing)
+        for name in ("playbook-ultracode.md", "playbook-persistent.md"):
+            expected = (ROOT / "setup" / "instructions" / name).read_text()
+            self.assertEqual(self.text(f".local/share/agent-workflow/{name}"), expected)
+        launcher = self.home / ".local/bin/agent-playbook"
+        self.assertTrue(os.access(launcher, os.X_OK))
+        for path in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/GEMINI.md",
+                     ".grok/rules/workflow.md", ".cursor/rules/workflow.mdc"):
+            self.assertIn(f"~/{table}", self.text(path), path)
+            self.assertIn("~/.local/bin/agent-playbook", self.text(path), path)
+            self.assertIn("pstack:in-your-own-words", self.text(path), path)
+            self.assertIn("grill-with-docs", self.text(path), path)
+            self.assertNotIn("Check usage first:", self.text(path), path)
+            self.assertNotIn("Anti-runoff stop rule", self.text(path), path)
 
     def test_a_second_apply_changes_nothing_and_text_outside_the_block_survives(self):
         self.apply()
@@ -157,6 +213,16 @@ class Install(unittest.TestCase):
         self.apply()
         self.assertFalse((self.home / ".claude").exists())
         self.assertEqual(self.run_install("check").returncode, 0)
+
+    def test_mac_gets_the_usage_copy_job_and_linux_does_not(self):
+        job = self.home / "Library/LaunchAgents/local.agent-usage.plist"
+        result = self.run_install("apply", platform="linux")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(job.exists())
+        self.apply()
+        data = plistlib.loads(job.read_bytes())
+        self.assertEqual(data["ProgramArguments"][1:], [f"{self.home}/.local/bin/agent-usage", "--export"])
+        self.assertEqual(data["StartInterval"], 60)
 
     def test_agent_usage_is_made_executable_again(self):
         self.apply()

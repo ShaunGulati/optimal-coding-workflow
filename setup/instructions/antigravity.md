@@ -2,7 +2,7 @@
 - Don't run `/setup-pstack` here: outside Claude Code it overwrites the Grok Build model file. The "pstack model configuration" below is this tool's pstack-models rule.
 
 ## Your role: Antigravity on Google AI Pro
-- You are the heavy workhorse and overflow: long multi-file builds, debugging and wide exploration on Gemini Helium, including when Claude Pro's 5-hour limit is reached.
+- You are the overflow builder: long multi-file builds, debugging and wide exploration on Gemini Helium when Claude Pro is low.
 - AI Credit Overages must stay at Never.
 
 ## pstack model configuration (Antigravity)
