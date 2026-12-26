@@ -70,6 +70,8 @@ Antigravity's terminal cannot open T3's caches, so `install.py` also loads a lau
 
 `small`, `medium` and `large` need at least 5, 20 and 40% left in every window. A cache over 60 minutes old is marked stale and never counts as `ok`.
 
+Grok Build's row may be inaccurate and still needs testing: it repeats what T3 reports, but has not been compared with Grok Build's own usage figures, and reading it from inside Grok Build's sandbox is untested.
+
 ## Orchestrator playbooks
 
 `agent-playbook` (`scripts/playbook.py`, installed to `~/.local/bin` by `setup/install.py`) deterministically prints the matching orchestrator playbook for an autonomous multi-slice build: `playbook-ultracode.md` for Claude models/providers and `playbook-persistent.md` for GPT/Codex models/providers.
