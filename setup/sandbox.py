@@ -9,7 +9,7 @@ Claude's settings that loosen (commands outside the sandbox, writable paths,
 domains) are replaced, so anything not in the policy is removed. Each file is
 backed up once as <name>.bak-sandbox. A tool that is not installed is skipped.
 Nothing is written if any file holds something this would overwrite or cannot
-put into force.
+put into force. The rules are macOS's: elsewhere nothing is written or checked.
 """
 import json
 import os
@@ -41,6 +41,11 @@ END = "<!-- /sandbox-policy -->"
 
 class Conflict(Exception):
     pass
+
+
+def platform():
+    # TARGET_PLATFORM, like TARGET_HOME, is for the tests.
+    return os.environ.get("TARGET_PLATFORM") or sys.platform
 
 
 def path_of(*parts):
@@ -320,6 +325,9 @@ def srt(policy):
 
 def plan():
     """Every file that would change, computed before anything is written."""
+    # The policy's paths and Claude's wording are macOS's, and no other OS's sandbox has been tried.
+    if platform() != "darwin":
+        return {}
     with open(os.path.join(HERE, "sandbox-policy.json"), encoding="utf-8") as handle:
         policy = json.load(handle)
     wanted = {}
@@ -351,6 +359,10 @@ def main(argv):
     if argv not in (["apply"], ["check"]):
         print(__doc__.strip(), file=sys.stderr)
         return 2
+    if platform() != "darwin":
+        print(f"sandbox skipped on {platform()}: sandbox-policy.json is written for macOS, "
+              "so no sandbox, deny or ask-first rules were written or checked")
+        return 0
     try:
         changes = plan()
     except Conflict as error:

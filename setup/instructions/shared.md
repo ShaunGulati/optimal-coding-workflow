@@ -3,14 +3,15 @@ You are one if another agent wrote your task. Your brief then limits what these 
 - Do the task yourself. Don't delegate, spawn agents or run workflows unless the brief says to.
 - Don't read or write `.claude/task-context/HANDOFF.md`, and don't branch, commit or push, unless the brief says to. The lead owns those and the checkout may be shared.
 - Stay inside the brief and report back in the format it asks for. Report anything else you notice instead of acting on it.
+- If the brief names a skill (e.g. `tdd`, `diagnosing-bugs`, `code-review`, `pstack:poteto-mode`), invoke it — or read its `SKILL.md` directly if your harness does not expose it — before acting.
 
 ## How work flows
-- Turn a vague request into a spec before coding: ask the questions that settle scope, domain terms and test seams, then split the work into vertical slices (each one narrow path through schema, API, UI and tests). One slice per fresh thread or worktree.
+- **Intake gate before coding** (any non-trivial request): if there are gaps in scope, domain terms, risk, or test seams, grill me first (`grill-with-docs`). Then restate the plan in plain English (`pstack:in-your-own-words`: what will change, what won't, acceptance tests, and provider/concurrency plan) and wait for me to approve or modify it before building.
+- **After approval, run autonomously**: turn the approved picture into a spec and bounded vertical slices (`to-spec`, `to-tickets`; each one narrow path through schema, API, UI and tests, ~3–10 min). For small plans (<3 slices), list them inline to avoid child cold-start overhead; for large plans (≥3 slices), you may delegate slicing once to a small model per `routing.md`. Do not end turns asking me to confirm mid-build.
 - Before starting, read `.claude/task-context/HANDOFF.md` if it exists: another agent may have left the previous slice there.
-- Prove each slice works before stopping: run the tests, build and lint, and drive the real app (CLI, server or browser) when the change is user-facing. Paste the commands and their exit codes.
-- Never end a turn asking me to confirm before continuing. When verification passes, update `.claude/task-context/HANDOFF.md` (max 15 lines: what changed, branch/worktree, how it was verified, what was ruled out, next step) and stop.
-- If the same error repeats 3 times, stop and report the full error and every approach tried.
-- At the end of a slice, when the thread gets long, or when your usage limit is close, write HANDOFF.md so a fresh thread or another agent can continue, instead of compacting again.
+- Prove each slice works before stopping: run the tests, build and lint, and drive the real app (CLI, server or browser) when the change is user-facing. Paste the commands and their exit codes. When verification passes, update `.claude/task-context/HANDOFF.md` (max 15 lines: what changed, branch/worktree, how it was verified, what was ruled out, next step) and stop.
+- After **3 distinct failed approaches** on the same problem (minor tweaks count as the same approach), stop and report each approach, exact errors/outputs, what was ruled out, and next options.
+- **Auto-handoff**: at the end of a slice, past about **40 user/assistant turns or 5 compactions**, or when your usage limit is close, write `HANDOFF.md` and start a fresh thread instead of compacting again.
 - High-risk diffs (migrations, auth, payments, data deletion, concurrency) get reviewed by a different model family from the one that wrote them. Never approve your own diff.
 
 ## Code and docs
@@ -23,3 +24,7 @@ You are one if another agent wrote your task. Your brief then limits what these 
 - Branch for any non-trivial change. Small atomic commits, imperative subject lines.
 - Check `git status` and `git diff` before committing.
 - Never force-push main, master or develop, and never merge a PR unless I ask.
+
+## Skills
+- Use Matt Pocock and `pstack` skills by step: `grill-with-docs` (intake gaps), `pstack:in-your-own-words` (plain-English restatement), `to-spec` / `to-tickets` (plan & slices), `pstack:poteto-mode` (core slices), `tdd` / `pstack:tdd` (test-first loops & bug fixes), `diagnosing-bugs` (hard debugging), `code-review` / `pstack:interrogate` / `pstack:blast-radius` (review & risk).
+- If a harness does not expose a skill natively (e.g. Antigravity or Grok Build in T3), read its `SKILL.md` directly: Matt Pocock at `~/.agents/skills/<name>/SKILL.md`, `pstack` at `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/<name>/SKILL.md` / `~/.codex/plugins/cache/cursor-plugins/pstack/*/skills/<name>/SKILL.md`).

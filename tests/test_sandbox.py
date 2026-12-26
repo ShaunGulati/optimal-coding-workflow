@@ -6,9 +6,12 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "setup" / "sandbox.py"
+sys.path.insert(0, str(ROOT / "setup"))
+import sandbox  # noqa: E402
 CLAUDE = {
     "permissions": {"deny": ["Bash(shutdown *)"], "allow": ["Bash(ls)"]},
     "model": "opus",
@@ -38,13 +41,36 @@ class Sandbox(unittest.TestCase):
         path.write_text(text)
         return path
 
-    def run_script(self, *args):
-        env = dict(os.environ, TARGET_HOME=str(self.home))
+    def run_script(self, *args, platform="darwin"):
+        # Pinned so the rules are tested on CI's Linux runner too.
+        env = dict(os.environ, TARGET_HOME=str(self.home), TARGET_PLATFORM=platform)
         return subprocess.run([sys.executable, str(SCRIPT), *args], env=env, capture_output=True, text=True)
 
     def apply(self):
         result = self.run_script("apply")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def snapshot(self):
+        return {path: path.read_text() for path in self.home.rglob("*") if path.is_file()}
+
+    def test_linux_skips_the_mac_sandbox_and_writes_nothing(self):
+        # A conflict or Grok Build's sandbox file must not fail a run that writes nothing.
+        self.codex.write_text('sandbox_mode = "danger-full-access"\n' + CODEX)
+        self.seed(".cursor/sandbox.json", "{}")
+        before = self.snapshot()
+        for command in ("check", "apply"):
+            result = self.run_script(command, platform="linux")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("sandbox skipped on linux", result.stdout)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_platform_is_the_real_one_unless_overridden(self):
+        with mock.patch.dict(os.environ), mock.patch.object(sandbox, "HOME", str(self.home)):
+            os.environ.pop("TARGET_PLATFORM", None)
+            with mock.patch.object(sys, "platform", "linux"):
+                self.assertEqual(sandbox.plan(), {})
+            with mock.patch.object(sys, "platform", "darwin"):
+                self.assertIn(str(self.settings), sandbox.plan())
 
     def test_claude_is_sandboxed_and_keeps_the_owners_own_rules(self):
         self.apply()
