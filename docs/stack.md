@@ -5,10 +5,10 @@ Mac versions recorded 2026-12-26; latest versions checked daily by the `check-up
 
 | Tool | Role | On the Mac | Latest seen | |
 |---|---|---|---|---|
-| Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.354 | 2.1.358 | update available |
-| Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.179.0 | 0.180.0 | update available |
-| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.18-nightly.20261222.6600 | 0.1.18-nightly.20261225.6787 | update available |
-| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.1 | 1.6.4 | update available |
+| Claude Code CLI | Lead agent (Claude Pro): specs, architecture, core slices | 2.1.358 | 2.1.358 |  |
+| Codex CLI | ChatGPT Plus: cold-read spec checks, high-risk review (tight 5-hour cap) | 0.180.0 | 0.180.0 |  |
+| T3 Code (Nightly) | Cockpit: threads, worktrees, delegate_task routing across providers | 0.1.19-nightly.20261226.6820 | 0.1.19-nightly.20261226.6833 | update available |
+| Antigravity CLI (agy) | Google AI Pro: large-repo exploration, long context, heavy slices | 1.6.4 | 1.6.4 |  |
 | Antigravity models | Which Gemini models the subscription gets (waiting on Gemini 4 Neon) | - | gemini-helium |  |
 | Grok Build | X subscription: live web/X research (grok-4.7), burst scaffolding (composer-2.5) | 3.36.4 | 3.36.4 |  |
 | Grok Build CLI | Terminal Grok; own rules (Claude and ~/.cursor rules are switched off), MCP servers shared through compat | 2.0.25 | 2.0.25 |  |
@@ -54,11 +54,11 @@ Mac versions recorded 2026-12-26; latest versions checked daily by the `check-up
 | Rojo | Roblox sync | 7.7.0 | 7.8.1 | update available |
 | Google Agents CLI | ADK agent projects | 1.3.1 | 1.19.0 | update available |
 | macOS | Operating system | 27.2.1 | 27.3.1 | update available |
-| Claude desktop | Desktop app | 19.39161.7 | 20.3155.1 | update available |
+| Claude desktop | Desktop app | 20.3155.1 | 20.3155.1 |  |
 | Docker Desktop | Containers | 4.57.0 | 4.103.0 | update available |
 | kitty | Terminal | 0.37.0 | 0.51.1 | update available |
 | GitHub Desktop | Git GUI | 3.5.2 | 4.0.1 | update available |
-| Ollama | Local models | 0.40.23 | 0.40.26 | update available |
+| Ollama | Local models | 0.40.26 | 0.40.26 |  |
 | Google Chrome | Browser for agents and testing | 159.0.8154.113 | 159.0.8154.113 |  |
 | origin-apps plugin | Claude Code plugin | 2026.12.20 | 2026.09.30-0390402 |  |
 | lua-lsp plugin | Claude Code plugin | 2026.08.08 | 2026.11.06-cb421c8 | update available |
